@@ -1,0 +1,10 @@
+# Exclude large raw archives and local scratch/temp files (>100MB GitHub limit)
+village_boundaries (2).json.xz
+adilabad_pc01_data/raw/
+adilabad_pc01_data/villages_in_depth/raw/
+adilabad_pc01_data/enrichment_data/raw/
+adilabad_pc01_data/raw_docs/
+.DS_Store
+Thumbs.db
+__pycache__/
+*.pyc

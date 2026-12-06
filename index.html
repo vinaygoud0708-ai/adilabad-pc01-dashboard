@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Adilabad (PC-01) Delimitation &amp; Village Analytics Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <!-- Top Header & Dynamic KPI Bar -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">PC-01</div>
+      <div>
+        <h1>Adilabad (ST) Delimitation Explorer</h1>
+        <p class="subtitle">4 Districts &middot; 7 Assembly Segments &middot; 1,446 Villages</p>
+      </div>
+    </div>
+
+    <div class="kpi-strip" id="kpiStrip">
+      <div class="kpi-card">
+        <span class="kpi-label">Total Population</span>
+        <span class="kpi-value" id="kpiPop">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">ST %</span>
+        <span class="kpi-value accent-st" id="kpiStPct">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">SC %</span>
+        <span class="kpi-value accent-sc" id="kpiScPct">--</span>
+      </div>
+      <div class="kpi-card" title="Census 2011 Part-B PDF unavailable from censusindia.gov.in">
+        <span class="kpi-label">Literacy %</span>
+        <span class="kpi-value muted" id="kpiLitPct">N/A</span>
+      </div>
+      <div class="kpi-card" title="Village-level electors proportionally allocated from SSR-2025 AC totals">
+        <span class="kpi-label">Total Electors</span>
+        <span class="kpi-value" id="kpiVoters">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Gender Ratio (F/1000M)</span>
+        <span class="kpi-value" id="kpiGender">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Polling Booths</span>
+        <span class="kpi-value" id="kpiBooths">--</span>
+      </div>
+      <div class="kpi-card">
+        <span class="kpi-label">Total Villages</span>
+        <span class="kpi-value" id="kpiVillages">--</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3-Zone Main Workspace -->
+  <main class="workspace">
+    <!-- Left Sidebar: Cascading Filters & Map Layers -->
+    <aside class="sidebar-left">
+      <section class="panel-section">
+        <div class="section-header">
+          <h2>Jurisdiction Drill-Down</h2>
+          <button class="btn-link" id="btnResetFilters" type="button">Reset</button>
+        </div>
+
+        <label class="field-label" for="selDistrict">1. District</label>
+        <select id="selDistrict" class="select-input">
+          <option value="">All PC-01 (4 Districts)</option>
+        </select>
+
+        <label class="field-label" for="selAssembly">2. Assembly Constituency</label>
+        <select id="selAssembly" class="select-input">
+          <option value="">All 7 Segments</option>
+        </select>
+
+        <label class="field-label" for="selMandal">3. Mandal</label>
+        <select id="selMandal" class="select-input">
+          <option value="">All Mandals</option>
+        </select>
+
+        <label class="field-label" for="txtVillageSearch">4. Village Search &amp; Checklist</label>
+        <div class="search-row">
+          <input id="txtVillageSearch" type="text" class="text-input" placeholder="Search village name..." />
+          <button id="btnSelectVisible" class="btn-mini" type="button" title="Select all currently filtered villages">All</button>
+        </div>
+        <div id="villageChecklist" class="village-checklist"></div>
+      </section>
+
+      <section class="panel-section">
+        <h2>Map Layers &amp; Shading</h2>
+        <div class="toggle-list">
+          <label class="check-row"><input type="checkbox" id="chkAssemblies" checked /> Assembly Boundaries</label>
+          <label class="check-row"><input type="checkbox" id="chkMandals" checked /> Mandal Boundaries</label>
+          <label class="check-row"><input type="checkbox" id="chkVillages" checked /> Village Boundaries</label>
+          <label class="check-row"><input type="checkbox" id="chkDistricts" /> District Boundaries</label>
+        </div>
+
+        <label class="field-label" for="selChoropleth">Choropleth Shading</label>
+        <select id="selChoropleth" class="select-input">
+          <option value="ac">Assembly Constituency</option>
+          <option value="mandal">Mandal</option>
+          <option value="st_pct">ST Population %</option>
+          <option value="sc_pct">SC Population %</option>
+          <option value="total_voters">Total Voters</option>
+        </select>
+
+        <div id="mapLegend" class="legend-box"></div>
+      </section>
+    </aside>
+
+    <!-- Center Canvas: Interactive Leaflet Map -->
+    <section class="map-zone">
+      <div class="map-toolbar">
+        <div class="mode-switch" role="group" aria-label="Map Interaction Mode">
+          <button id="btnModeSelect" class="mode-btn active" type="button">Select &amp; Reallocate Mode</button>
+          <button id="btnModeInspect" class="mode-btn" type="button">Zoom / Inspect Mode</button>
+        </div>
+        <div class="toolbar-info" id="activeScopeBadge">Scope: Entire Adilabad PC-01</div>
+        <button id="btnToggleChart" class="btn-secondary" type="button">AC Electors Chart</button>
+      </div>
+
+      <div id="map"></div>
+
+      <div id="chartDrawer" class="chart-drawer hidden">
+        <div class="chart-drawer-head">
+          <span>Assembly Electors &amp; ST/SC Share (Current State)</span>
+          <button id="btnCloseChart" class="btn-link" type="button">&times; Close</button>
+        </div>
+        <div class="chart-canvas-wrap">
+          <canvas id="acChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Panel: Live Baseline & Village Reallocation Calculator -->
+    <aside class="sidebar-right">
+      <!-- Section A: Selected Villages Queue -->
+      <section class="panel-section">
+        <div class="section-header">
+          <h2>Selected Villages <span id="selCountBadge" class="count-pill">0</span></h2>
+          <div class="btn-group">
+            <button id="btnSelectAllMandal" class="btn-link" type="button">Select All</button>
+            <button id="btnClearSel" class="btn-link" type="button">Clear</button>
+            <button id="btnResetAll" class="btn-link danger" type="button">Reset Moves</button>
+          </div>
+        </div>
+        <div id="selectedPills" class="selected-pills">
+          <p class="empty-hint">Switch to <strong>Select &amp; Reallocate Mode</strong> and click villages on the map or checklist.</p>
+        </div>
+      </section>
+
+      <!-- Section B: Combined Metrics of Selected Villages -->
+      <section class="panel-section">
+        <h2>Selected Bundle Metrics</h2>
+        <div class="metrics-grid">
+          <div class="metric-box">
+            <span class="m-lbl">Combined Pop</span>
+            <span class="m-val" id="selPop">0</span>
+          </div>
+          <div class="metric-box">
+            <span class="m-lbl">ST Pop (%)</span>
+            <span class="m-val accent-st" id="selSt">0 (0.0%)</span>
+          </div>
+          <div class="metric-box">
+            <span class="m-lbl">SC Pop (%)</span>
+            <span class="m-val accent-sc" id="selSc">0 (0.0%)</span>
+          </div>
+          <div class="metric-box">
+            <span class="m-lbl">Est. Voters (M / F)</span>
+            <span class="m-val" id="selVoters">0</span>
+          </div>
+          <div class="metric-box">
+            <span class="m-lbl">Area (Hectares)</span>
+            <span class="m-val" id="selArea">0</span>
+          </div>
+          <div class="metric-box">
+            <span class="m-lbl">Polling Booths / Lit %</span>
+            <span class="m-val" id="selBoothsLit">0 / N/A</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section C: Reallocation Simulator -->
+      <section class="panel-section flex-grow">
+        <h2>Reallocation Simulator</h2>
+        <div class="target-grid">
+          <label class="field-label" for="tgtDistrict">Target District</label>
+          <select id="tgtDistrict" class="select-input"></select>
+
+          <label class="field-label" for="tgtAssembly">Target Assembly</label>
+          <select id="tgtAssembly" class="select-input"></select>
+
+          <label class="field-label" for="tgtMandal">Target Mandal</label>
+          <select id="tgtMandal" class="select-input"></select>
+        </div>
+
+        <button id="btnApplyRealloc" class="btn-primary" type="button" disabled>Move Selected Villages</button>
+
+        <div id="deltaContainer" class="delta-container">
+          <p class="empty-hint">Select villages and choose a target jurisdiction to preview Before vs. After delimitation impact.</p>
+        </div>
+
+        <div class="export-row">
+          <button id="btnExportCsv" class="btn-secondary" type="button">Download Updated Plan (CSV)</button>
+          <button id="btnExportJson" class="btn-secondary" type="button">Export JSON</button>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+  <script src="./app.js"></script>
+</body>
+</html>
