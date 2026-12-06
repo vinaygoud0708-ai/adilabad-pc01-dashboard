@@ -4,6 +4,8 @@ A client-ready React + TypeScript dashboard for **Adilabad (ST) Parliamentary Co
 
 The dashboard anchors **58 current (2025) mandals**, **7 Assembly Constituencies**, and **4 districts** under Adilabad PC. All demographic figures are the **2011 Census baseline used for 2026 delimitation analysis**, not 2026 population projections.
 
+**Live dashboard:** https://vinaygoud0708-ai.github.io/adilabad-pc01-dashboard/
+
 ---
 
 ## Quick start
@@ -207,7 +209,13 @@ pnpm build
 # upload dist/
 ```
 
-No server-side runtime is required. This delivery does not include a GitHub Pages deploy.
+**Live:** https://vinaygoud0708-ai.github.io/adilabad-pc01-dashboard/
+
+GitHub Pages serves the prebuilt `dist/` from the `gh-pages` branch. The full source lives on `main` in the same repository:
+
+https://github.com/vinaygoud0708-ai/adilabad-pc01-dashboard
+
+No server-side runtime is required.
 
 ---
 
