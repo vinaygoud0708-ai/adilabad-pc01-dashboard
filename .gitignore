@@ -23,3 +23,8 @@ yarn-error.log*
 # Temporary data-build workspace
 scripts/.cache/
 *.tsbuildinfo
+
+# Environment variables (never commit real API keys)
+.env
+.env.local
+.env.*.local

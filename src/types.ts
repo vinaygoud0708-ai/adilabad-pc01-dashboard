@@ -411,7 +411,7 @@ export type LayerKey = 'mandals' | 'villages' | 'acBorders' | 'districtBoundary'
 
 export type LayerVisibility = Record<LayerKey, boolean>
 
-export type BasemapMode = 'light' | 'satellite'
+export type BasemapMode = 'light' | 'satellite' | 'google'
 
 export interface FocusTarget {
   kind: 'district' | 'districtArea' | 'ac' | 'mandal' | 'village'

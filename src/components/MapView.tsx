@@ -102,6 +102,17 @@ const BASE_STYLE = {
       maxzoom: 17,
       attribution: 'Imagery © Esri, Maxar, Earthstar Geographics',
     },
+    'google-satellite': {
+      type: 'raster' as const,
+      tiles: [
+        `https://mt0.googleapis.com/vt/lyrs=s&x={x}&y={y}&z={z}&key=${import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? ''}`,
+        `https://mt1.googleapis.com/vt/lyrs=s&x={x}&y={y}&z={z}&key=${import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? ''}`,
+        `https://mt2.googleapis.com/vt/lyrs=s&x={x}&y={y}&z={z}&key=${import.meta.env.VITE_GOOGLE_MAPS_API_KEY ?? ''}`,
+      ],
+      tileSize: 256,
+      maxzoom: 20,
+      attribution: '©2026 Google',
+    },
   },
   layers: [
     { id: 'background', type: 'background' as const, paint: { 'background-color': '#e6edf4' } },
@@ -112,6 +123,13 @@ const BASE_STYLE = {
       source: 'esri-imagery',
       layout: { visibility: 'none' as const },
       paint: { 'raster-opacity': 0.95, 'raster-saturation': -0.08 },
+    },
+    {
+      id: 'google-satellite',
+      type: 'raster' as const,
+      source: 'google-satellite',
+      layout: { visibility: 'none' as const },
+      paint: { 'raster-opacity': 1 },
     },
   ],
 }
@@ -542,6 +560,7 @@ export function MapView({
     if (!map || !ready) return
     map.setLayoutProperty('carto-light', 'visibility', basemap === 'light' ? 'visible' : 'none')
     map.setLayoutProperty('esri-imagery', 'visibility', basemap === 'satellite' ? 'visible' : 'none')
+    map.setLayoutProperty('google-satellite', 'visibility', basemap === 'google' ? 'visible' : 'none')
   }, [basemap, ready])
 
   // Layer toggles.
@@ -764,6 +783,22 @@ export function MapView({
             <Satellite className="h-3.5 w-3.5" />
             Satellite
           </button>
+          {import.meta.env.VITE_GOOGLE_MAPS_API_KEY && (
+            <button
+              type="button"
+              onClick={() => onBasemapChange('google')}
+              aria-label="Google Satellite basemap"
+              className={
+                basemap === 'google'
+                  ? 'inline-flex items-center gap-1.5 rounded-lg bg-ink-900 px-2.5 py-1.5 text-[10.5px] font-semibold text-white'
+                  : 'inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-[10.5px] font-semibold text-ink-500 hover:bg-ink-50'
+              }
+              data-basemap
+            >
+              <Satellite className="h-3 w-3" />
+              Google Satellite
+            </button>
+          )}
         </div>
         <button
           type="button"
