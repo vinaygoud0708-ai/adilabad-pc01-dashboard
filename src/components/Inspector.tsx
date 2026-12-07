@@ -412,6 +412,9 @@ export function Inspector({
             <CompositionRow label="Scheduled Castes" value={aggregate.sc} total={aggregate.population} color="#2563eb" />
             <CompositionRow label="Scheduled Tribes" value={aggregate.st} total={aggregate.population} color="#0f766e" />
             <CompositionRow label="Urban population" value={aggregate.urban} total={aggregate.population} color="#d97706" />
+            {aggregate.muslim !== null && aggregate.muslimPct !== null ? (
+              <CompositionRow label="Muslim population" value={aggregate.muslim} total={aggregate.population} color="#dc2626" />
+            ) : null}
           </div>
 
           {profile && (

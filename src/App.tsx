@@ -10,7 +10,7 @@ import { buildScenario, scenarioAggregate } from './lib/scenario'
 import type { AllocationMap } from './lib/electorate'
 import { downloadCsv } from './lib/csv'
 import type { CsvColumn } from './lib/csv'
-import { todayStamp } from './lib/format'
+import { todayStamp, pctOf } from './lib/format'
 import { Header } from './components/Header'
 import { KpiStrip } from './components/KpiStrip'
 import { FilterPanel } from './components/FilterPanel'
@@ -162,7 +162,17 @@ export default function App() {
           : { kind: 'district' }
 
   const aggregate = useMemo(() => {
-    if (scope.kind === 'combined') return aggregateVillages(sandboxVillages, allocations)
+    if (scope.kind === 'combined') {
+      const base = aggregateVillages(sandboxVillages, allocations)
+      // Census Muslim is mandal-level; sum it only when every selected mandal
+      // carries data, so we never undercount by silently dropping mandals.
+      const muslimValues = scope.mandals.map((m) => m.muslim)
+      if (muslimValues.every((v) => v !== null)) {
+        const muslim = muslimValues.reduce((a, b) => a + (b ?? 0), 0)
+        return { ...base, muslim, muslimPct: pctOf(muslim, base.population) }
+      }
+      return base
+    }
     if (scenarioActive) {
       if (scope.kind === 'mandal') {
         const total = scenario.mandalTotals.get(scope.mandal.id)

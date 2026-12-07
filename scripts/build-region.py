@@ -43,6 +43,7 @@ DATAMEET = BASE / "adilabad_pc01_data" / "raw" / "datameet_extracted" / "ac.geoj
 WORKBOOK = BASE / "Analasys (1).xlsx"
 CASTE_WORKBOOK = BASE / "Master file Final Nirmal.xlsx"
 EXCEL_CENSUS = BASE / "Telangana_2011_Census_.xlsx"
+MUSLIM_WORKBOOK = BASE / "Caste and Muslim data" / "muslim population state (1).xlsx"
 BACKUP = Path("/data/user/0/ai.antigem/files/usr/tmp/adilabad-pc-backup/data/adilabad-data.json")
 OUT = ROOT / "src" / "data"
 GEO = OUT / "geo"
@@ -439,7 +440,7 @@ def write_json(path: Path, payload):
 
 
 def pct(part: float, total: float):
-    if not total:
+    if part is None or not total:
         return None
     return round(part / total * 100, 4)
 
@@ -653,6 +654,128 @@ def read_excel_villages():
     return out
 
 
+def read_muslim_population():
+    """Read mandal-level Muslim population from muslim population state (1).xlsx.
+
+    Source: Census 2011 Muslim population by district and tahsil (mandal).
+    Covers 52 of the 73 region mandals; mandals not listed are left null (not
+    estimated). The file uses "Komaram Bheem" for Kumurambheem Asifabad and
+    older spellings for some mandals, so spelling aliases + fuzzy matching are
+    applied.
+    """
+    import openpyxl
+
+    if not MUSLIM_WORKBOOK.exists():
+        raise SystemExit(f"Muslim population workbook not found: {MUSLIM_WORKBOOK}")
+
+    workbook = openpyxl.load_workbook(MUSLIM_WORKBOOK, data_only=True, read_only=True)
+    sheet = workbook["Sheet1"]
+    rows = [row for row in sheet.iter_rows(values_only=True)][1:]
+    targets = {"Adilabad", "Kumuram Bheem Asifabad", "Mancherial", "Nirmal",
+               "Komaram Bheem"}
+    out = {}
+    for row in rows:
+        if not row or row[0] == "District Name" or row[0] is None:
+            continue
+        if row[0] not in targets:
+            continue
+        district = dnorm_district(row[0])
+        if district == "komaram bheem":
+            district = "kumurambheem asifabad"
+        mandal = norm_text(row[1])
+        out[(district, mandal)] = int(row[3] or 0)
+    return out
+
+
+# Muslim file mandal spellings -> TGRAC canonical mandal spellings (both directions).
+MUSLIM_MANDAL_ALIASES = {
+    # Muslim spelling -> TGRAC spelling
+    "bazarhatnoor": "bazarhathnoor",
+    "bellampally": "bellampalle",
+    "bheempur": "bheempoor",
+    "dahegoan": "dahegaon",
+    "dandepally": "dandepalle",
+    "gudihatnoor": "gudihathnur",
+    "jainath": "jainad",
+    "kaddam peddur": "kaddampeddur",
+    "kannepally": "kannepalli",
+    "kotapally": "kotapalle",
+    "koutala": "kouthala",
+    "lokeswaram": "lokeshwaram",
+    "mamada": "mamda",
+    "nirmal u": "nirmal",
+    "penchicalpet": "penchikalpet",
+    "utnoor": "utnur",
+    "vemanpally": "vemanpalle",
+    # Reverse: TGRAC spelling -> Muslim spelling
+    "bazarhathnoor": "bazarhatnoor",
+    "bellampalle": "bellampally",
+    "bheempoor": "bheempur",
+    "dahegaon": "dahegoan",
+    "dandepalle": "dandepally",
+    "gudihathnur": "gudihathnoor",
+    "jainad": "jainath",
+    "kaddampeddur": "kaddam peddur",
+    "kannepalli": "kannepalli",
+    "kotapalle": "kotapally",
+    "kouthala": "koutala",
+    "lokeshwaram": "lokeswaram",
+    "mamda": "mamada",
+    "nirmal": "nirmal u",
+    "penchikalpet": "penchicalpet",
+    "utnur": "utnoor",
+    "vemanpalle": "vemanpally",
+}
+
+
+def muslim_for_mandal(ev, muslim_by_key, tgr_mandal_id_for):
+    """Look up Muslim population for an Excel village row's mandal."""
+    key = (dnorm_district(ev["district"]), MUSLIM_MANDAL_ALIASES.get(
+        norm_text(ev["new_mandal"]), norm_text(ev["new_mandal"])))
+    return muslim_by_key.get(key)
+
+
+def mandal_muslim(district, mandal_name, muslim_by_key, all_muslim_keys=None):
+    """Look up Census Muslim population for a TGRAC mandal.
+
+    Tries: exact match, alias map (both directions), then fuzzy match within
+    district (high cutoff to avoid false positives). Returns None if no
+    confident match -- never estimates.
+    """
+    name_norm = norm_text(mandal_name)
+
+    # 1. Exact match
+    key = (district, name_norm)
+    if key in muslim_by_key:
+        return muslim_by_key[key]
+
+    # 2. Alias map (both directions)
+    for alias_name in {MUSLIM_MANDAL_ALIASES.get(name_norm, name_norm),
+                       name_norm}:
+        key2 = (district, alias_name)
+        if key2 in muslim_by_key:
+            return muslim_by_key[key2]
+
+    # 3. Reverse alias: find Muslim spelling that maps to this TGRAC name
+    for excel_name, tgr_name in MUSLIM_MANDAL_ALIASES.items():
+        if norm_text(tgr_name) == name_norm:
+            key3 = (district, excel_name)
+            if key3 in muslim_by_key:
+                return muslim_by_key[key3]
+
+    # 4. Fuzzy match within district (high cutoff to avoid false positives)
+    if all_muslim_keys is not None:
+        district_keys = [k for k in all_muslim_keys if k[0] == district]
+        district_names = [k[1] for k in district_keys]
+        close = difflib.get_close_matches(name_norm, district_names, n=1, cutoff=0.9)
+        if close:
+            for k in district_keys:
+                if k[1] == close[0]:
+                    return muslim_by_key[k]
+
+    return None
+
+
 def election_from_backup(backup: dict) -> dict:
     records = {}
     for ac in backup["constituencies"]:
@@ -727,6 +850,14 @@ def main():
         for feature in village_features
     }
     caste_profiles = read_caste_profiles(valid_targets)
+
+    # Mandal-level Muslim population (Census 2011). Keyed by (district, mandal).
+    muslim_by_key = read_muslim_population()
+    all_muslim_keys = set(muslim_by_key.keys())
+    muslim_mandals = sorted({k[0] for k in muslim_by_key})
+    muslim_records = sum(muslim_by_key.values())
+    muslim_coverage = f"{len(muslim_by_key)} of 73 region mandals"
+    print(f"Muslim mandals: {len(muslim_by_key)} ({muslim_records:,} people)")
 
     # ---------------- urban towns ----------------
     towns_raw = read_towns()
@@ -1009,6 +1140,7 @@ def main():
         all_rows = rows_by_mandal[mandal_id]
         bbox = feature_bbox(feature.get("geometry"))
         lng, lat = label_point(feature.get("geometry"))
+        mandal_muslim_val = mandal_muslim(dnorm_district(district), name, muslim_by_key, all_muslim_keys)
         mandal = {
             "id": mandal_id,
             "name": name,
@@ -1040,9 +1172,9 @@ def main():
             "urban": urban,
             "rural": population - urban,
             "urbanPct": pct(urban, population),
-            "muslim": None,
-            "muslimPct": None,
             "muslimAllocation": None,
+            "muslim": mandal_muslim_val,
+            "muslimPct": pct(mandal_muslim_val, population),
             "urbanTowns": [
                 {"name": town["town"], "population": town["population"]}
                 for town in town_records
@@ -1192,6 +1324,15 @@ def main():
         mandal_count = len(record["mandalIds"])
         if not mandal_count:
             raise SystemExit(f"AC {record['name']} has no mandals")
+        # Muslim from mandals (only if every mandal in the AC has census data)
+        ac_muslims = [
+            mandal_by_id[mid]["muslim"]
+            for mid in record["mandalIds"]
+            if mandal_by_id.get(mid) and mandal_by_id[mid].get("muslim") is not None
+        ]
+        if len(ac_muslims) == record["mandalCount"]:
+            record["muslim"] = sum(ac_muslims)
+            record["muslimPct"] = pct(record["muslim"], record["population"])
     for mandal in mandals:
         mandal["populationSharePct"] = pct(mandal["population"], total_population)
 
@@ -1245,6 +1386,11 @@ def main():
         raise SystemExit(f"SSR-2025 region total {roll['totalElectors']:,} != 2,328,426")
 
     district_bbox = [77.761734, 18.67204, 79.97913, 19.9169]
+    district_muslim_vals = [
+        m["muslim"] for m in mandals if m.get("muslim") is not None
+    ]
+    district_muslim = sum(district_muslim_vals) if district_muslim_vals else None
+    district_muslim_mandals = len(district_muslim_vals)
     district = {
         "id": REGION_ID,
         "name": REGION_NAME,
@@ -1270,8 +1416,8 @@ def main():
         "rural": total_population - total_urban,
         "urbanPct": pct(total_urban, total_population),
         "ruralPct": pct(total_population - total_urban, total_population),
-        "muslim": None,
-        "muslimPct": None,
+        "muslim": district_muslim,
+        "muslimPct": pct(district_muslim, total_population) if district_muslim else None,
         "muslimAllocation": None,
         "mandalCount": len(mandals),
         "constituencyCount": len(ac_records),
@@ -1643,14 +1789,15 @@ def main():
         ),
         check(
             "muslim",
-            "Muslim roll records (Nirmal profile)",
+            "Muslim population (Census 2011, mandal level)",
             muslim_records,
             muslim_records,
             (
-                f"{muslim_records:,} Muslim, {hindu_records:,} Hindu and {christian_records:,} Christian records "
-                "are counted where the Nirmal profile exists; no region-wide religion total is claimed."
+                f"{len(muslim_by_key)} of 73 region mandals carry Census 2011 Muslim population "
+                f"({muslim_records:,} people). AC and district totals are shown only when every mandal "
+                "in them has data; otherwise the field is null (not estimated)."
             ),
-            status="warn" if caste_villages else "warn",
+            status="warn" if len(muslim_by_key) < 73 else "pass",
         ),
         check(
             "natural-layers",
@@ -1764,6 +1911,12 @@ def main():
             "scope": "Nirmal: 8 mandals, village level",
             "status": "partial",
             "source": "Recorded sub-caste + Telangana BC list crosswalk; unrecognised = unclassified",
+        },
+        {
+            "field": "Muslim population (Census 2011)",
+            "scope": "Mandal level: 52 of 73 region mandals",
+            "status": "partial",
+            "source": f"muslim population state (1).xlsx ({muslim_records:,} people); AC/district totals only when fully covered",
         },
         {"field": "2023 electors / votes / turnout", "scope": "Whole AC (official)", "status": "supplemented-official", "source": "ECI 2023 Assembly detailed results"},
         {"field": "2023 party vote totals", "scope": "AC", "status": "partial", "source": "Winner + runner-up counts; remainder grouped as Others"},

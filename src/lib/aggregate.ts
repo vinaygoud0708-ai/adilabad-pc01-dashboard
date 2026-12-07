@@ -59,10 +59,19 @@ function finished(
 export function aggregateMandals(mandals: Mandal[], allocations: AllocationMap = {}): Aggregate {
   const ids = new Set(mandals.map((mandal) => mandal.id))
   const villages = data.villages.filter((village) => ids.has(effectiveMandalId(village, allocations)))
-  return {
+  const result = {
     ...aggregateVillages(villages, allocations),
     mandalCount: mandals.length,
   }
+  // Census Muslim population is available at mandal level (not village level).
+  // Sum it only when every selected mandal carries data; otherwise leave null
+  // so we never undercount by silently dropping mandals without data.
+  const muslimValues = mandals.map((m) => m.muslim)
+  if (muslimValues.every((v) => v !== null)) {
+    result.muslim = muslimValues.reduce((a, b) => a + (b ?? 0), 0)
+    result.muslimPct = pctOf(result.muslim, result.population)
+  }
+  return result
 }
 
 export function aggregateVillages(villages: Village[], allocations: AllocationMap = {}): Aggregate {
