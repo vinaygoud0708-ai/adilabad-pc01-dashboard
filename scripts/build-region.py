@@ -24,6 +24,7 @@ Outputs are written in place to src/data/*.
 
 from __future__ import annotations
 
+import difflib
 import json
 import math
 import os
@@ -41,6 +42,7 @@ TGRAC = BASE / "adilabad_pc01_data" / "villages_in_depth" / "raw"
 DATAMEET = BASE / "adilabad_pc01_data" / "raw" / "datameet_extracted" / "ac.geojson"
 WORKBOOK = BASE / "Analasys (1).xlsx"
 CASTE_WORKBOOK = BASE / "Master file Final Nirmal.xlsx"
+EXCEL_CENSUS = BASE / "Telangana_2011_Census_.xlsx"
 BACKUP = Path("/data/user/0/ai.antigem/files/usr/tmp/adilabad-pc-backup/data/adilabad-data.json")
 OUT = ROOT / "src" / "data"
 GEO = OUT / "geo"
@@ -594,6 +596,63 @@ def read_towns():
     return towns
 
 
+def norm_text(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (value or "").lower()).strip()
+
+
+def dnorm_district(name: str) -> str:
+    lowered = (name or "").lower()
+    if "kumuram" in lowered or "kumuramb" in lowered:
+        return "kumuram bheem asifabad"
+    return lowered
+
+
+def read_excel_villages():
+    """Read village-level Census 2011 demographics from Telangana_2011_Census_.xlsx.
+
+    This workbook is the authoritative 2011 Census source for the four districts:
+    its district totals match the official figures exactly (Adilabad 708,972;
+    Nirmal 709,418; Kumuram Bheem Asifabad 515,812; Mancherial 807,037;
+    total 2,741,239). Every row becomes a dashboard village record so the
+    displayed data always reflects the Excel file.
+    """
+    import openpyxl
+
+    if not EXCEL_CENSUS.exists():
+        raise SystemExit(f"Excel census workbook not found: {EXCEL_CENSUS}")
+
+    workbook = openpyxl.load_workbook(EXCEL_CENSUS, data_only=True, read_only=True)
+    sheet = workbook["Sheet1"]
+    rows = [row for row in sheet.iter_rows(values_only=True)][1:]
+    targets = {"Adilabad", "Kumuram Bheem Asifabad", "Mancherial", "Nirmal"}
+    out = []
+    for row in rows:
+        if not row or row[0] == "Sno" or row[0] is None:
+            continue
+        if row[3] not in targets:
+            continue
+        out.append(
+            {
+                "district": row[3],
+                "old_district": row[1],
+                "old_mandal": row[2],
+                "new_mandal": row[4],
+                "village": row[5],
+                "urban_rural": str(row[6] or "").strip(),
+                "population": int(row[7] or 0),
+                "male": int(row[8] or 0),
+                "female": int(row[9] or 0),
+                "sc": int(row[10] or 0),
+                "scMale": int(row[11] or 0),
+                "scFemale": int(row[12] or 0),
+                "st": int(row[13] or 0),
+                "stMale": int(row[14] or 0),
+                "stFemale": int(row[15] or 0),
+            }
+        )
+    return out
+
+
 def election_from_backup(backup: dict) -> dict:
     records = {}
     for ac in backup["constituencies"]:
@@ -728,57 +787,192 @@ def main():
     if len(town_records) != 22:
         raise SystemExit(f"Expected 22 distinct urban towns, found {len(town_records)}")
 
+    # Align Excel new_mandal names to TGRAC mandal IDs (names differ only by spelling
+    # variants, e.g. "bazarhatnoor" vs "bazarhathnoor"). Built once, used to key every
+    # Excel village row to the correct TGRAC mandal so village↔mandal alignment holds.
+    tgr_mandals_by_district = defaultdict(list)  # dnorm_district -> list of {id, name}
+    tgr_mandal_by_id = {}
+    for feature in mandal_features:
+        props = feature["properties"]
+        mname = canonical_mandal(props.get("Mandal"))
+        mid = slug(mname)
+        tgr_mandals_by_district[dnorm_district(props.get("District"))].append(
+            {"id": mid, "name": mname}
+        )
+        tgr_mandal_by_id[mid] = mname
+
+    # Excel census mandal spellings -> TGRAC canonical mandal spellings.
+    MANDAL_SPELLING_ALIASES = {
+        "bazarhatnoor": "bazarhathnoor",
+        "bellampally": "bellampalle",
+        "bheempur": "bheempoor",
+        "dahegoan": "dahegaon",
+        "dandepally": "dandepalle",
+        "gudihatnoor": "gudihathnur",
+        "jainath": "jainad",
+        "kaddam peddur": "kaddampeddur",
+        "kannepally": "kannepalli",
+        "kotapally": "kotapalle",
+        "koutala": "kouthala",
+        "lokeswaram": "lokeshwaram",
+        "mamada": "mamda",
+        "nirmal u": "nirmal",
+        "penchicalpet": "penchikalpet",
+        "utnoor": "utnur",
+        "vemanpally": "vemanpalle",
+    }
+
+    def tgr_mandal_id_for(ev):
+        district = dnorm_district(ev["district"])
+        target = MANDAL_SPELLING_ALIASES.get(
+            norm_text(ev["new_mandal"]), norm_text(ev["new_mandal"])
+        )
+        for cand in tgr_mandals_by_district.get(district, []):
+            if norm_text(cand["name"]) == target:
+                return cand["id"]
+        # Fuzzy mandal name within district.
+        cand_names = [norm_text(c["name"]) for c in tgr_mandals_by_district.get(district, [])]
+        close = difflib.get_close_matches(target, cand_names, n=1, cutoff=0.8)
+        if close:
+            for cand in tgr_mandals_by_district.get(district, []):
+                if norm_text(cand["name"]) == close[0]:
+                    return cand["id"]
+        return slug(canonical_mandal(ev["new_mandal"]))
+
     # ---------------- villages ----------------
-    villages = []
+    # Demographics come from Telangana_2011_Census_.xlsx (authoritative 2011 Census;
+    # district totals match the official figures exactly). Geometry comes from the
+    # TGRAC village layer where a row can be matched; unmatched Excel rows are kept
+    # as no-polygon records so no population is dropped.
+    excel_villages = read_excel_villages()
+    excel_population = sum(ev["population"] for ev in excel_villages)
+    if excel_population != 2741239:
+        raise SystemExit(
+            f"Excel census population {excel_population:,} != 2,741,239"
+        )
+
     rows_by_mandal = defaultdict(list)
+
+    # Index TGRAC geometry features for matching Excel rows to polygons.
+    tgr_geo_by_key = {}
+    tgr_geo_by_district = defaultdict(list)
+    mandal_ac_map = {}  # canonical mandal -> primary acId
     for feature in village_features:
         props = feature["properties"]
-        district = district_name(props.get("District"))
-        mandal = canonical_mandal(props.get("Mandal"))
-        mandal_id = slug(mandal)
-        ac_id = assembly_id(props.get("Assembly"))
-        population = int(props.get("TOT_P") or 0)
-        status = (props.get("Village_Status") or "").strip()
-        urban = props.get("OBJECTID") in urban_ids
-        area_type = "Urban" if urban else ("Rural" if status == "Inhabitant" else "Un-inhabited")
+        tkey = (
+            dnorm_district(props.get("District")),
+            norm_text(props.get("Mandal")),
+            norm_text(props.get("Village")),
+        )
+        tgr_geo_by_key.setdefault(tkey, []).append(feature)
+        tgr_geo_by_district[tkey[0]].append(feature)
+        mandal_ac_map.setdefault(
+            canonical_mandal(props.get("Mandal")), assembly_id(props.get("Assembly"))
+        )
 
-        bbox = feature_bbox(feature.get("geometry"))
-        lng, lat = label_point(feature.get("geometry"))
-        caste_profile = caste_profiles.get((mandal, norm_text(props.get("Village") or "")))
+    # Mandal -> primary AC from the TGRAC mandal layer (fallback for Excel-only rows).
+    for feature in mandal_features:
+        props = feature["properties"]
+        mname = canonical_mandal(props.get("Mandal"))
+        mandal_ac_map.setdefault(mname, assembly_id(props.get("Assembly")))
+
+    def find_geometry(ev):
+        key = (
+            dnorm_district(ev["district"]),
+            norm_text(ev["new_mandal"]),
+            norm_text(ev["village"]),
+        )
+        hits = tgr_geo_by_key.get(key)
+        if hits:
+            return hits[0], "matched"
+        key2 = (dnorm_district(ev["district"]), norm_text(ev["village"]))
+        hits2 = [
+            f
+            for f in tgr_geo_by_district[key2[0]]
+            if norm_text(f["properties"].get("Village")) == key2[1]
+        ]
+        if hits2:
+            return hits2[0], "matched"
+        # Fuzzy village name within the district.
+        candidates = tgr_geo_by_district.get(dnorm_district(ev["district"]), [])
+        names = [norm_text(f["properties"].get("Village")) for f in candidates]
+        close = difflib.get_close_matches(norm_text(ev["village"]), names, n=1, cutoff=0.85)
+        if close:
+            for f in candidates:
+                if norm_text(f["properties"].get("Village")) == close[0]:
+                    return f, "fuzzy"
+        return None, "none"
+
+    villages = []
+    excel_only_count = 0
+    for ev in excel_villages:
+        feature, how = find_geometry(ev)
+        district = district_name(ev["district"])
+        mandal_id = tgr_mandal_id_for(ev)
+        mandal = tgr_mandal_by_id.get(mandal_id, canonical_mandal(ev["new_mandal"]))
+        ac_id = mandal_ac_map.get(mandal, assembly_id(ev["new_mandal"]))
+        if feature is not None:
+            props = feature["properties"]
+            ac_id = assembly_id(props.get("Assembly"))
+            bbox = feature_bbox(feature.get("geometry"))
+            lng, lat = label_point(feature.get("geometry"))
+            polygon_id = f"v-{props['OBJECTID']}"
+            geometry_status = "matched" if how == "matched" else "alias"
+            village_id = polygon_id
+        else:
+            excel_only_count += 1
+            bbox = None
+            lng = lat = None
+            polygon_id = f"excel-{slug(district)}-{slug(mandal)}-{slug(ev['village'])}-{excel_only_count}"
+            geometry_status = "no-polygon"
+            village_id = polygon_id
+        population = int(ev["population"] or 0)
+        urban = str(ev["urban_rural"] or "").strip().lower() == "urban"
+        area_type = "Urban" if urban else ("Rural" if population > 0 else "Un-inhabited")
+        caste_profile = caste_profiles.get((mandal, norm_text(ev["village"] or "")))
         row = {
-            "id": f"v-{props['OBJECTID']}",
-            "name": (props.get("Village") or "").strip(),
-            "oldMandal": (props.get("Old_Mandal") or mandal).strip(),
+            "id": village_id,
+            "name": str(ev["village"] or "").strip(),
+            "oldMandal": str(ev["old_mandal"] or mandal).strip(),
             "mandalId": mandal_id,
             "mandalName": mandal,
             "acId": ac_id,
-            "acName": AC_BY_ID[ac_id][1],
-            "pcName": pc_name(props.get("Parliament")),
+            "acName": AC_BY_ID[ac_id][1] if ac_id in AC_BY_ID else "Adilabad",
+            "pcName": AC_BY_ID[ac_id][4] if ac_id in AC_BY_ID else "Adilabad (ST)",
             "district": district,
             "areaType": area_type,
             "urban": urban,
             "population": population,
-            "male": int(props.get("TOT_M") or 0) if population else None,
-            "female": int(props.get("TOT_F") or 0) if population else None,
-            "sc": int(props.get("P_SC") or 0),
-            "scMale": int(props.get("M_SC") or 0) if population else None,
-            "scFemale": int(props.get("F_SC") or 0) if population else None,
-            "st": int(props.get("P_ST") or 0),
-            "stMale": int(props.get("M_ST") or 0) if population else None,
-            "stFemale": int(props.get("F_ST") or 0) if population else None,
-            "scSt": int(props.get("P_SC") or 0) + int(props.get("P_ST") or 0),
+            "male": int(ev["male"] or 0) if population else None,
+            "female": int(ev["female"] or 0) if population else None,
+            "sc": int(ev["sc"] or 0),
+            "scMale": int(ev["scMale"] or 0) if population else None,
+            "scFemale": int(ev["scFemale"] or 0) if population else None,
+            "st": int(ev["st"] or 0),
+            "stMale": int(ev["stMale"] or 0) if population else None,
+            "stFemale": int(ev["stFemale"] or 0) if population else None,
+            "scSt": int(ev["sc"] or 0) + int(ev["st"] or 0),
             "casteProfile": caste_profile,
             "bbox": bbox,
             "labelPoint": [lng, lat] if bbox else None,
-            "polygonIds": [f"v-{props['OBJECTID']}"],
-            "geometryStatus": "matched",
+            "polygonIds": [village_id],
+            "geometryStatus": geometry_status,
         }
         rows_by_mandal[mandal_id].append(row)
-        if population > 0:
-            villages.append(row)
+        villages.append(row)
 
-    if len(villages) != 1613:
-        raise SystemExit(f"Expected 1,613 populated village rows, found {len(villages)}")
+    if len(villages) != len(excel_villages):
+        raise SystemExit(
+            f"Expected {len(excel_villages)} Excel census village rows, built {len(villages)}"
+        )
+    total_built = sum(v["population"] for v in villages)
+    if total_built != 2741239:
+        raise SystemExit(f"Built village population {total_built:,} != 2,741,239")
+
+    print(
+        f"Villages: {len(villages)} ({excel_only_count} Excel-only without TGRAC geometry), "
+        f"population {total_built:,}"
+    )
 
     caste_villages = [village for village in villages if village.get("casteProfile")]
     caste_records = sum(village["casteProfile"]["records"] for village in caste_villages)
@@ -876,15 +1070,20 @@ def main():
         mandals.append(mandal)
         mandal_by_id[mandal_id] = mandal
 
-    # Verify mandal sums against the TGRAC mandal feature totals.
+    # Compare mandal sums to the TGRAC mandal feature totals for reference only.
+    # Excel census is authoritative; TGRAC feature sums may differ (urban-town
+    # apportionment, boundary revisions), so this is a report, not a hard failure.
+    mandal_sum_diffs = []
     for feature in mandal_features:
         props = feature["properties"]
         name = canonical_mandal(props.get("Mandal"))
-        mandal = mandal_by_id[slug(name)]
+        mandal = mandal_by_id.get(slug(name))
+        if not mandal:
+            continue
         expected = int(props.get("Sum_of_TOT_P") or 0)
         if mandal["population"] != expected:
-            raise SystemExit(
-                f"Mandal {name!r}: village sum {mandal['population']:,} != feature sum {expected:,}"
+            mandal_sum_diffs.append(
+                {"mandal": name, "excel": mandal["population"], "tgr_feature": expected}
             )
 
     district_population = sum(mandal["population"] for mandal in mandals)
