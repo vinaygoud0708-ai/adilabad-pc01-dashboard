@@ -20,6 +20,43 @@ export interface Form20Unit {
 
 export type VillageGeometryStatus = 'matched' | 'alias' | 'no-polygon' | 'urban-no-polygon'
 
+export type BcGroup = 'A' | 'B' | 'C' | 'D' | 'E' | 'unclassified'
+
+export interface CasteSubcaste {
+  name: string
+  count: number
+  group: BcGroup
+}
+
+/**
+ * Person-level religion / community profile for a village. Counts are records
+ * on the Nirmal 2026 electoral roll, not 2011 Census population, and only the
+ * eight Nirmal mandals in the extract carry a profile.
+ */
+export interface CasteProfile {
+  source: string
+  rollYear: number
+  records: number
+  religion: {
+    hindu: number
+    muslim: number
+    christian: number
+    other: number
+    notStated: number
+  }
+  social: {
+    sc: number
+    st: number
+    bcHindu: number
+    oc: number
+    muslim: number
+    christian: number
+    other: number
+  }
+  bcGroups: Record<BcGroup, number>
+  bcSubcastes: CasteSubcaste[]
+}
+
 export interface Village {
   id: string
   name: string
@@ -42,6 +79,7 @@ export interface Village {
   stMale: number | null
   stFemale: number | null
   scSt: number
+  casteProfile: CasteProfile | null
   bbox: [number, number, number, number] | null
   labelPoint: [number, number] | null
   polygonIds: string[]

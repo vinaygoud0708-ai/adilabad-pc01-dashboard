@@ -1,5 +1,6 @@
 import { ArrowUpRight, Building2, Download, Info, Landmark, Layers3, MapPin, Users, X } from 'lucide-react'
 import type { Aggregate } from '../lib/aggregate'
+import { aggregateDemographics, bcGroupOrder, bcGroupLabels, religionTotal, socialTotal } from '../lib/demographics'
 import type { Constituency, Mandal, Village } from '../types'
 import { acById, acColors, acShortName, data, mandalById, partyColors } from '../lib/data'
 import type { AllocationMap } from '../lib/electorate'
@@ -102,6 +103,7 @@ export function Inspector({
     scope.kind === 'villageSelection' ? scope.villages : scope.kind === 'combined' ? scope.villages : []
   const singleMandal = selection.length === 1 ? selection[0] : null
   const singleVillage = villageSelection.length === 1 ? villageSelection[0] : null
+  const profile = villageSelection.length > 0 ? aggregateDemographics(villageSelection) : null
   const ac = isAc
     ? scope.ac
     : singleMandal
@@ -411,6 +413,108 @@ export function Inspector({
             <CompositionRow label="Scheduled Tribes" value={aggregate.st} total={aggregate.population} color="#0f766e" />
             <CompositionRow label="Urban population" value={aggregate.urban} total={aggregate.population} color="#d97706" />
           </div>
+
+          {profile && (
+            <div className="space-y-2">
+              <SectionLabel>Community &amp; religion profile</SectionLabel>
+              <div className="rounded-xl border border-ink-100 bg-ink-50/60 px-3 py-2.5">
+                <p className="text-[10px] leading-4 text-ink-400">
+                  {formatNumber(profile.records)} roll records enumerated across{' '}
+                  {profile.villagesWithProfile} of {profile.villagesTotal} selected villages
+                  ({formatNumber(profile.populationCovered)} of {formatNumber(profile.populationTotal)} people).
+                  Source: Nirmal 2026 electoral-roll enumeration — Nirmal district only; uncovered villages are excluded,
+                  not estimated. Shares below are of the enumerated records, not 2011 population.
+                </p>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { label: 'Hindu', value: profile.religion.hindu, color: '#2563eb' },
+                  { label: 'Muslim', value: profile.religion.muslim, color: '#dc2626' },
+                  { label: 'Christian', value: profile.religion.christian, color: '#059669' },
+                ].map((item) => (
+                  <CompositionRow
+                    key={item.label}
+                    label={item.label}
+                    value={item.value}
+                    total={religionTotal(profile.religion)}
+                    color={item.color}
+                  />
+                ))}
+                {[
+                  { label: 'Scheduled Castes', value: profile.social.sc, color: '#2563eb' },
+                  { label: 'Scheduled Tribes', value: profile.social.st, color: '#0f766e' },
+                  { label: 'Hindu BC', value: profile.social.bcHindu, color: '#b45309' },
+                  { label: 'Other categories', value: profile.social.oc, color: '#6b7280' },
+                ].map((item) => (
+                  <CompositionRow
+                    key={item.label}
+                    label={item.label}
+                    value={item.value}
+                    total={socialTotal(profile.social)}
+                    color={item.color}
+                  />
+                ))}
+              </div>
+
+              <div className="space-y-1">
+                <SectionLabel>BC sub-caste groups</SectionLabel>
+                <div className="grid grid-cols-3 sm:grid-cols-6 gap-1">
+                  {bcGroupOrder.map((group) => {
+                    const value = profile.bcGroups[group]
+                    const share = profile.records ? (value / profile.records) * 100 : 0
+                    return (
+                      <div
+                        key={group}
+                        className="rounded-lg border border-ink-100 bg-white px-2 py-2"
+                      >
+                        <p className="text-[9px] font-bold uppercase tracking-[0.1em] text-ink-400">
+                          {bcGroupLabels[group]}
+                        </p>
+                        <p className="text-[11px] font-semibold tabular-nums text-ink-800">
+                          {formatNumber(value)}
+                        </p>
+                        <p className="text-[9px] text-ink-400">{formatPct(share, 1)}</p>
+                      </div>
+                    )
+                  })}
+                </div>
+              </div>
+
+              {profile.bcSubcastes.length > 0 ? (
+                <div className="border-t border-ink-100 pt-2">
+                  <button
+                    type="button"
+                    className="flex items-center gap-1 text-[10px] font-semibold text-ink-600 hover:text-ink-800"
+                  >
+                    <span aria-hidden="true">▾</span>
+                    BC sub-caste detail ({profile.bcSubcastes.length} recorded)
+                  </button>
+                  <div className="mt-1.5 space-y-0.5 max-h-[320px] overflow-y-auto [scrollbar-width:thin]">
+                    {profile.bcSubcastes.slice(0, 24).map((item) => (
+                      <div
+                        key={item.name}
+                        className="flex items-center justify-between gap-2 px-2 py-1 text-[10px]"
+                      >
+                        <span className="truncate text-ink-700">{item.name}</span>
+                        <span className="flex items-center gap-1 text-ink-400">
+                          <span className="tabular-nums">{formatNumber(item.count)}</span>
+                          <span className="text-[8.5px] font-semibold uppercase tracking-wider text-ink-300">
+                            {bcGroupLabels[item.group]}
+                          </span>
+                        </span>
+                      </div>
+                    ))}
+                    {profile.bcSubcastes.length > 24 && (
+                      <div className="px-2 py-1 text-[9.5px] text-ink-400 text-center">
+                        +{profile.bcSubcastes.length - 24} more sub-castes
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ) : null}
+            </div>
+          )}
 
           {aggregate.scMale !== null ? (
             <div className="grid grid-cols-2 gap-2">

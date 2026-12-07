@@ -6,7 +6,7 @@ import { acById, mandalById, villageById } from './lib/data'
 import { aggregateConstituency, aggregateDistrict, aggregateMandals, aggregateVillages } from './lib/aggregate'
 import type { InspectorScope } from './components/Inspector'
 import type { SelectionMode } from './components/FilterPanel'
-import { buildScenario, combineScenarioTotals, scenarioAggregate } from './lib/scenario'
+import { buildScenario, scenarioAggregate } from './lib/scenario'
 import type { AllocationMap } from './lib/electorate'
 import { downloadCsv } from './lib/csv'
 import type { CsvColumn } from './lib/csv'
@@ -73,8 +73,13 @@ const villageExportColumns: Array<CsvColumn<Village>> = [
 ]
 
 export default function App() {
-  const [selectedIds, setSelectedIds] = useState<string[]>([])
-  const [selectedVillageIds, setSelectedVillageIds] = useState<string[]>([])
+  // A workspace is built from whole mandals, minus any villages the user
+  // unchecks inside those mandals, plus extra villages picked from elsewhere.
+  // All three sets are resolved to unique Village_IDs before any total is
+  // computed, so a village can never be counted twice.
+  const [selectedMandalIds, setSelectedMandalIds] = useState<string[]>([])
+  const [excludedVillageIds, setExcludedVillageIds] = useState<string[]>([])
+  const [extraVillageIds, setExtraVillageIds] = useState<string[]>([])
   const [selectionMode, setSelectionMode] = useState<SelectionMode>('mandal')
   const [mixedList, setMixedList] = useState<'mandal' | 'village'>('mandal')
   const [districtFilter, setDistrictFilter] = useState('all')
@@ -92,26 +97,27 @@ export default function App() {
   const scenarioActive = scenario.movedVillageCount > 0
 
   const selectedMandals = useMemo(
-    () => data.mandals.filter((mandal) => selectedIds.includes(mandal.id)),
-    [selectedIds],
+    () => data.mandals.filter((mandal) => selectedMandalIds.includes(mandal.id)),
+    [selectedMandalIds],
   )
-  const selectedVillages = useMemo(
-    () => data.villages.filter((village) => selectedVillageIds.includes(village.id)),
-    [selectedVillageIds],
-  )
+  const selectedMandalIdSet = useMemo(() => new Set(selectedMandalIds), [selectedMandalIds])
+  const excludedVillageIdSet = useMemo(() => new Set(excludedVillageIds), [excludedVillageIds])
+  const extraVillageIdSet = useMemo(() => new Set(extraVillageIds), [extraVillageIds])
 
-  // Combined mandal + village sandbox: whole selected mandals plus any extra
-  // villages picked from other mandals, de-duplicated.
+  // The single source of truth for every total: (whole mandals − unchecked
+  // villages) ∪ extra villages, de-duplicated by Village_ID.
   const sandboxVillages = useMemo(() => {
-    const mandalIds = new Set(selectedMandals.map((mandal) => mandal.id))
     const byId = new Map<string, Village>()
     for (const village of data.villages) {
-      if (selectedVillageIds.includes(village.id) || mandalIds.has(village.mandalId)) {
-        byId.set(village.id, village)
-      }
+      const inSelectedMandal = selectedMandalIdSet.has(village.mandalId)
+      const included =
+        (inSelectedMandal && !excludedVillageIdSet.has(village.id)) || extraVillageIdSet.has(village.id)
+      if (included) byId.set(village.id, village)
     }
     return Array.from(byId.values())
-  }, [selectedMandals, selectedVillageIds])
+  }, [selectedMandalIdSet, excludedVillageIdSet, extraVillageIdSet])
+
+  const workspaceActive = selectedMandalIds.length > 0 || extraVillageIds.length > 0
 
   const acFilterObject = acFilter === 'all' ? null : (acById.get(acFilter) ?? null)
   const mandalFilterObject = mandalFilter === 'all' ? null : (mandalById.get(mandalFilter) ?? null)
@@ -145,33 +151,18 @@ export default function App() {
     [districtFilter, acFilter, mandalFilter],
   )
 
-  const scope: InspectorScope =
-    selectedMandals.length && selectedVillageIds.length
-      ? { kind: 'combined', mandals: selectedMandals, villages: sandboxVillages }
-      : selectedVillages.length
-        ? { kind: 'villageSelection', villages: selectedVillages }
-        : selectedMandals.length
-          ? { kind: 'selection', mandals: selectedMandals }
-          : mandalFilterObject
-            ? { kind: 'mandal', mandal: mandalFilterObject }
-            : acFilterObject
-              ? { kind: 'ac', ac: acFilterObject }
-              : districtFilter !== 'all'
-                ? { kind: 'area', district: districtFilter, mandals: scopeMandals }
-                : { kind: 'district' }
+  const scope: InspectorScope = workspaceActive
+    ? { kind: 'combined', mandals: selectedMandals, villages: sandboxVillages }
+    : mandalFilterObject
+      ? { kind: 'mandal', mandal: mandalFilterObject }
+      : acFilterObject
+        ? { kind: 'ac', ac: acFilterObject }
+        : districtFilter !== 'all'
+          ? { kind: 'area', district: districtFilter, mandals: scopeMandals }
+          : { kind: 'district' }
 
   const aggregate = useMemo(() => {
     if (scope.kind === 'combined') return aggregateVillages(sandboxVillages, allocations)
-    if (selectedVillages.length) return aggregateVillages(selectedVillages, allocations)
-    if (selectedMandals.length) {
-      if (scenarioActive) {
-        const totals = selectedMandals
-          .map((mandal) => scenario.mandalTotals.get(mandal.id))
-          .filter((total): total is NonNullable<typeof total> => Boolean(total))
-        if (totals.length) return scenarioAggregate(combineScenarioTotals(totals), { estimated: true })
-      }
-      return aggregateMandals(selectedMandals)
-    }
     if (scenarioActive) {
       if (scope.kind === 'mandal') {
         const total = scenario.mandalTotals.get(scope.mandal.id)
@@ -195,31 +186,17 @@ export default function App() {
     if (scope.kind === 'ac') return aggregateConstituency(scope.ac)
     if (scope.kind === 'area') return aggregateMandals(scope.mandals)
     return aggregateDistrict(data.district)
-  }, [selectedVillages, selectedMandals, sandboxVillages, scope, scenario, scenarioActive, allocations])
+  }, [selectedMandals, sandboxVillages, scope, scenario, scenarioActive, allocations])
 
   const kpiScope = useMemo(() => {
     const scenarioTag = scenarioActive
       ? ` · reallocation: ${scenario.movedVillageCount} village${scenario.movedVillageCount === 1 ? '' : 's'} moved`
       : ''
-    if (selectedMandals.length && selectedVillageIds.length) {
+    if (workspaceActive) {
       return {
         label: `${selectedMandals.length} mandal${selectedMandals.length === 1 ? '' : 's'} + ${sandboxVillages.length} village${sandboxVillages.length === 1 ? '' : 's'}`,
         kind: 'selection' as const,
-        detail: `Combined sandbox · whole mandals plus extra villages · 2011 Census${scenarioTag}`,
-      }
-    }
-    if (selectedVillages.length) {
-      return {
-        label: `${selectedVillages.length} village${selectedVillages.length === 1 ? '' : 's'} selected`,
-        kind: 'villageSelection' as const,
-        detail: `Combined sandbox · 2011 Census${scenarioTag}`,
-      }
-    }
-    if (selectedMandals.length) {
-      return {
-        label: `${selectedMandals.length} mandal${selectedMandals.length === 1 ? '' : 's'} selected`,
-        kind: 'selection' as const,
-        detail: `Combined sandbox · 2011 Census${scenarioTag}`,
+        detail: `Combined sandbox · whole mandals minus excluded villages plus extra villages · 2011 Census${scenarioTag}`,
       }
     }
     if (scope.kind === 'mandal') {
@@ -249,9 +226,7 @@ export default function App() {
       detail: `73 mandals · 10 ACs · 4 districts · 2011 Census baseline${scenarioTag}`,
     }
   }, [
-    selectedVillages,
     selectedMandals,
-    selectedVillageIds,
     sandboxVillages,
     scope,
     scenarioActive,
@@ -289,8 +264,9 @@ export default function App() {
     setAcFilter('all')
     setMandalFilter('all')
     setSearch('')
-    setSelectedIds([])
-    setSelectedVillageIds([])
+    setSelectedMandalIds([])
+    setExcludedVillageIds([])
+    setExtraVillageIds([])
     setFocus({ kind: 'district', nonce: Date.now() })
   }
 
@@ -298,8 +274,9 @@ export default function App() {
     setDistrictFilter(id)
     setAcFilter('all')
     setMandalFilter('all')
-    setSelectedIds([])
-    setSelectedVillageIds([])
+    setSelectedMandalIds([])
+    setExcludedVillageIds([])
+    setExtraVillageIds([])
     setFocus({
       kind: id === 'all' ? 'district' : 'districtArea',
       id: id === 'all' ? undefined : id,
@@ -310,8 +287,9 @@ export default function App() {
   function applyAcFilter(id: string) {
     setAcFilter(id)
     setMandalFilter('all')
-    setSelectedIds([])
-    setSelectedVillageIds([])
+    setSelectedMandalIds([])
+    setExcludedVillageIds([])
+    setExtraVillageIds([])
     if (id !== 'all' && districtFilter !== 'all') {
       const ac = acById.get(id)
       if (!ac?.districts.includes(districtFilter)) setDistrictFilter('all')
@@ -325,8 +303,9 @@ export default function App() {
 
   function applyMandalFilter(id: string) {
     setMandalFilter(id)
-    setSelectedIds([])
-    setSelectedVillageIds([])
+    setSelectedMandalIds([])
+    setExcludedVillageIds([])
+    setExtraVillageIds([])
     if (id !== 'all') setSelectionMode('village')
     if (id === 'all') return
     const mandal = mandalById.get(id)
@@ -338,15 +317,19 @@ export default function App() {
 
   function changeSelectionMode(mode: SelectionMode) {
     setSelectionMode(mode)
-    setSelectedIds([])
-    setSelectedVillageIds([])
+    setSelectedMandalIds([])
+    setExcludedVillageIds([])
+    setExtraVillageIds([])
   }
 
   function toggleMandal(id: string) {
     const mandal = mandalById.get(id)
     if (!mandal) return
-    if (selectedIds.includes(id)) {
-      setSelectedIds((current) => current.filter((value) => value !== id))
+    if (selectedMandalIds.includes(id)) {
+      setSelectedMandalIds((current) => current.filter((value) => value !== id))
+      setExcludedVillageIds((current) =>
+        current.filter((vid) => !data.villages.some((v) => v.id === vid && v.mandalId === id)),
+      )
       return
     }
     if (acFilter !== 'all' && mandal.acId !== acFilter) {
@@ -354,66 +337,55 @@ export default function App() {
         setAcFilter('all')
         setMandalFilter('all')
         if (districtFilter !== 'all' && mandal.district !== districtFilter) setDistrictFilter('all')
-        setSelectedIds((current) => [...current, id])
+        setSelectedMandalIds((current) => [...current, id])
         return
       }
-      // Keep the AC filter, visible list and map selection in sync.
       setAcFilter(mandal.acId)
       setMandalFilter('all')
       if (districtFilter !== 'all' && mandal.district !== districtFilter) setDistrictFilter('all')
-      setSelectedIds([id])
+      setSelectedMandalIds([id])
       return
     }
     if (mandalFilter !== 'all' && mandal.id !== mandalFilter) setMandalFilter('all')
     if (districtFilter !== 'all' && mandal.district !== districtFilter) setDistrictFilter('all')
-    setSelectedIds((current) => [...current, id])
+    setSelectedMandalIds((current) => [...current, id])
   }
 
   function removeMandal(id: string) {
-    setSelectedIds((current) => current.filter((value) => value !== id))
+    setSelectedMandalIds((current) => current.filter((value) => value !== id))
+    setExcludedVillageIds((current) =>
+      current.filter((vid) => !data.villages.some((v) => v.id === vid && v.mandalId === id)),
+    )
   }
 
-  function selectMany(ids: string[]) {
-    setSelectedIds((current) => Array.from(new Set([...current, ...ids])))
+  function selectManyMandals(ids: string[]) {
+    setSelectedMandalIds((current) => Array.from(new Set([...current, ...ids])))
   }
 
-  function toggleVillage(id: string) {
+  function toggleExtraVillage(id: string) {
     const village = villageById.get(id)
     if (!village || (village.geometryStatus !== 'matched' && village.geometryStatus !== 'alias')) return
-    if (selectedVillageIds.includes(id)) {
-      setSelectedVillageIds((current) => current.filter((value) => value !== id))
-      return
-    }
-    if (acFilter !== 'all' && village.acId !== acFilter) {
-      if (selectionMode === 'mixed') {
-        setAcFilter('all')
-        setMandalFilter('all')
-        if (districtFilter !== 'all' && village.district !== districtFilter) setDistrictFilter('all')
-        setSelectedVillageIds((current) => [...current, id])
-        return
-      }
-      setAcFilter(village.acId)
-      setMandalFilter('all')
-      if (districtFilter !== 'all' && village.district !== districtFilter) setDistrictFilter('all')
-      setSelectedVillageIds([id])
-      return
-    }
-    if (mandalFilter !== 'all' && village.mandalId !== mandalFilter) setMandalFilter('all')
-    if (districtFilter !== 'all' && village.district !== districtFilter) setDistrictFilter('all')
-    setSelectedVillageIds((current) => [...current, id])
+    setExtraVillageIds((current) =>
+      current.includes(id) ? current.filter((value) => value !== id) : [...current, id],
+    )
   }
 
-  function removeVillage(id: string) {
-    setSelectedVillageIds((current) => current.filter((value) => value !== id))
+  function toggleExcludedVillage(id: string) {
+    const village = villageById.get(id)
+    if (!village || !selectedMandalIdSet.has(village.mandalId)) return
+    setExcludedVillageIds((current) =>
+      current.includes(id) ? current.filter((value) => value !== id) : [...current, id],
+    )
   }
 
   function selectManyVillages(ids: string[]) {
-    setSelectedVillageIds((current) => Array.from(new Set([...current, ...ids])))
+    setExtraVillageIds((current) => Array.from(new Set([...current, ...ids])))
   }
 
   function clearSelection() {
-    setSelectedIds([])
-    setSelectedVillageIds([])
+    setSelectedMandalIds([])
+    setExcludedVillageIds([])
+    setExtraVillageIds([])
   }
 
   function focusMandal(id: string) {
@@ -450,8 +422,9 @@ export default function App() {
       return next
     })
     // Jump the live summary to the receiving AC so the new totals are immediately visible.
-    setSelectedVillageIds([])
-    setSelectedIds([])
+    setSelectedMandalIds([])
+    setExcludedVillageIds([])
+    setExtraVillageIds([])
     setMandalFilter('all')
     setAcFilter(targetAcId)
     if (districtFilter !== 'all') {
@@ -502,21 +475,19 @@ export default function App() {
   }
 
   function handleExportSelection() {
+    const extraVillageIdSet = new Set(extraVillageIds)
+    const extraVillageRows = data.villages.filter((village) => extraVillageIdSet.has(village.id))
     if (selectionMode === 'mixed') {
-      if (selectedIds.length || selectedVillageIds.length) {
+      if (workspaceActive) {
         exportVillageRows(sandboxVillages, 'combined-sandbox')
       } else {
         exportVillageRows(filteredVillages, 'filtered-villages')
       }
       return
     }
-    if (selectedMandals.length && selectedVillageIds.length) {
-      exportVillageRows(sandboxVillages, 'combined-sandbox')
-      return
-    }
     if (selectionMode === 'village') {
-      if (selectedVillages.length) {
-        exportVillageRows(selectedVillages, 'selected-villages')
+      if (extraVillageRows.length) {
+        exportVillageRows(extraVillageRows, 'extra-villages')
       } else {
         exportVillageRows(filteredVillages, 'filtered-villages')
       }
@@ -553,10 +524,11 @@ export default function App() {
             districts={data.district.districts}
             mandals={data.mandals}
             filteredMandals={filteredMandals}
-            selectedIds={selectedIds}
             villages={data.villages}
             filteredVillages={filteredVillages}
-            selectedVillageIds={selectedVillageIds}
+            selectedVillageIds={extraVillageIds}
+            excludedVillageIds={excludedVillageIds}
+            selectedMandalIds={selectedMandalIds}
             selectionMode={selectionMode}
             mixedList={mixedList}
             districtFilter={districtFilter}
@@ -574,9 +546,10 @@ export default function App() {
             onSelectionMode={changeSelectionMode}
             onMixedList={setMixedList}
             onToggleMandal={toggleMandal}
-            onToggleVillage={toggleVillage}
-            onSelectMany={selectMany}
+            onToggleVillage={toggleExtraVillage}
+            onSelectMany={selectManyMandals}
             onSelectManyVillages={selectManyVillages}
+            onToggleExcludedVillage={toggleExcludedVillage}
             onClearSelection={clearSelection}
             onResetFilters={resetFilters}
             onResetScenario={resetScenario}
@@ -604,11 +577,7 @@ export default function App() {
                 ) : null}
               </div>
               <div className="flex items-center gap-1.5">
-                {(selectionMode === 'village'
-                  ? selectedVillageIds.length
-                  : selectionMode === 'mixed'
-                    ? selectedIds.length + selectedVillageIds.length
-                    : selectedIds.length) > 0 ? (
+                {(workspaceActive && sandboxVillages.length > 0) ? (
                   <button
                     type="button"
                     onClick={clearSelection}
@@ -616,10 +585,10 @@ export default function App() {
                   >
                     <Sparkles className="h-3 w-3" />
                     {selectionMode === 'village'
-                      ? `${selectedVillageIds.length} selected`
+                      ? `${extraVillageIds.length} added`
                       : selectionMode === 'mixed'
-                        ? `${selectedIds.length} mandals + ${selectedVillageIds.length} villages`
-                        : `${selectedIds.length} selected`}
+                        ? `${selectedMandalIds.length} mandals + ${sandboxVillages.length} villages`
+                        : `${selectedMandalIds.length} selected`}
                     <X className="h-3 w-3" />
                   </button>
                 ) : (
@@ -632,8 +601,8 @@ export default function App() {
             </div>
             <div className="min-h-[520px] flex-1">
               <MapView
-                selectedIds={selectedIds}
-                selectedVillageIds={selectedVillageIds}
+                selectedIds={selectedMandalIds}
+                selectedVillageIds={extraVillageIds}
                 allocations={allocations}
                 selectionMode={selectionMode}
                 pickMode={selectionMode === 'mixed' ? mixedList : selectionMode}
@@ -645,7 +614,7 @@ export default function App() {
                 focus={focus}
                 fullscreen={mapFullscreen}
                 onToggleMandal={toggleMandal}
-                onToggleVillage={toggleVillage}
+                onToggleVillage={toggleExtraVillage}
                 onBasemapChange={setBasemap}
                 onToggleFullscreen={() => setMapFullscreen((current) => !current)}
               />
@@ -663,7 +632,7 @@ export default function App() {
             onResetScenario={resetScenario}
             onExportScenario={exportScenarioRows}
             onRemoveMandal={removeMandal}
-            onRemoveVillage={removeVillage}
+            onRemoveVillage={toggleExcludedVillage}
             onClearSelection={clearSelection}
             onFocusMandal={focusMandal}
             onFocusVillage={focusVillage}

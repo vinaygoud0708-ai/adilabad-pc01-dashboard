@@ -11,7 +11,8 @@ interface FilterPanelProps {
   districts: string[]
   mandals: Mandal[]
   filteredMandals: Mandal[]
-  selectedIds: string[]
+  selectedMandalIds: string[]
+  excludedVillageIds: string[]
   villages: Village[]
   filteredVillages: Village[]
   selectedVillageIds: string[]
@@ -33,6 +34,7 @@ interface FilterPanelProps {
   onMixedList: (list: 'mandal' | 'village') => void
   onToggleMandal: (id: string) => void
   onToggleVillage: (id: string) => void
+  onToggleExcludedVillage: (id: string) => void
   onSelectMany: (ids: string[]) => void
   onSelectManyVillages: (ids: string[]) => void
   onClearSelection: () => void
@@ -60,7 +62,8 @@ export function FilterPanel({
   districts,
   mandals,
   filteredMandals,
-  selectedIds,
+  selectedMandalIds,
+  excludedVillageIds,
   villages,
   filteredVillages,
   selectedVillageIds,
@@ -82,6 +85,7 @@ export function FilterPanel({
   onMixedList,
   onToggleMandal,
   onToggleVillage,
+  onToggleExcludedVillage,
   onSelectMany,
   onSelectManyVillages,
   onClearSelection,
@@ -99,18 +103,53 @@ export function FilterPanel({
   const showVillageList = isVillageMode || (isMixedMode && mixedList === 'village')
   const splitMandals = mandals.filter((mandal) => mandal.splitAcNames.length > 1)
   const allVisibleSelected =
-    filteredMandals.length > 0 && filteredMandals.every((mandal) => selectedIds.includes(mandal.id))
+    filteredMandals.length > 0 &&
+    filteredMandals.every((mandal) => selectedMandalIds.includes(mandal.id))
   const selectableVillages = filteredVillages.filter(
     (village) => village.geometryStatus === 'matched' || village.geometryStatus === 'alias',
   )
+  const selectedMandalSet = new Set(selectedMandalIds)
+  const excludedVillageSet = new Set(excludedVillageIds)
+  const extraVillageSet = new Set(selectedVillageIds)
+  const villageByIdLocal = new Map<string, Village>(villages.map((village) => [village.id, village]))
+  const workspaceIds = new Set<string>()
+  for (const village of villages) {
+    const inSelectedMandal = selectedMandalSet.has(village.mandalId)
+    if ((inSelectedMandal && !excludedVillageSet.has(village.id)) || extraVillageSet.has(village.id)) {
+      workspaceIds.add(village.id)
+    }
+  }
   const allVisibleVillagesSelected =
     selectableVillages.length > 0 &&
-    selectableVillages.every((village) => selectedVillageIds.includes(village.id))
+    selectableVillages.every((village) => workspaceIds.has(village.id))
+  // Workspace village count: whole selected mandals minus exclusions, plus extras.
+  const workspaceVillageCount = villages.reduce((total, village) => {
+    const inSelectedMandal = selectedMandalSet.has(village.mandalId)
+    const included =
+      (inSelectedMandal && !excludedVillageSet.has(village.id)) || extraVillageSet.has(village.id)
+    return included ? total + 1 : total
+  }, 0)
   const selectedCount = isMixedMode
-    ? selectedIds.length + selectedVillageIds.length
+    ? selectedMandalIds.length + workspaceVillageCount
     : isVillageMode
       ? selectedVillageIds.length
-      : selectedIds.length
+      : selectedMandalIds.length
+
+  function toggleWorkspaceVillage(id: string) {
+    const village = villageByIdLocal.get(id)
+    if (!village) return
+    const inSelectedMandal = selectedMandalSet.has(village.mandalId)
+    if (workspaceIds.has(id)) {
+      // Currently in the workspace: remove it (exclude from mandal, or drop the extra).
+      inSelectedMandal ? onToggleExcludedVillage(id) : onToggleVillage(id)
+    } else if (inSelectedMandal) {
+      // Inside a selected mandal but excluded: un-exclude it back into the baseline.
+      onToggleExcludedVillage(id)
+    } else {
+      // Cross-mandal addition: add as an extra village.
+      onToggleVillage(id)
+    }
+  }
   // Keep the DOM light on low-end phones; search narrows the list and selection still uses the full filtered set.
   const renderedVillages = filteredVillages.slice(0, 300)
 
@@ -296,7 +335,7 @@ export function FilterPanel({
                     : 'rounded-md border border-ink-200 bg-ink-50 px-2 py-1 text-[9.5px] font-semibold text-ink-400 hover:bg-white'
                 }
               >
-                Pick whole mandals ({selectedIds.length})
+                Pick whole mandals ({selectedMandalIds.length})
               </button>
               <button
                 type="button"
@@ -307,7 +346,7 @@ export function FilterPanel({
                     : 'rounded-md border border-ink-200 bg-ink-50 px-2 py-1 text-[9.5px] font-semibold text-ink-400 hover:bg-white'
                 }
               >
-                Add villages ({selectedVillageIds.length})
+                Add villages ({workspaceVillageCount})
               </button>
             </div>
           ) : null}
@@ -411,14 +450,18 @@ export function FilterPanel({
               ) : (
                 <ul className="space-y-0.5">
                   {renderedVillages.map((village) => {
-                    const selected = selectedVillageIds.includes(village.id)
+                    const inWorkspace = workspaceIds.has(village.id)
+                    const inSelectedMandal = selectedMandalSet.has(village.mandalId)
+                    const excluded = excludedVillageSet.has(village.id)
+                    const isExtra = extraVillageSet.has(village.id)
                     const selectable =
                       village.geometryStatus === 'matched' || village.geometryStatus === 'alias'
+                    const baselineIncluded = inSelectedMandal && !excluded
                     return (
                       <li key={village.id}>
                         <div
                           className={
-                            selected
+                            inWorkspace
                               ? 'group flex items-center gap-2 rounded-lg border border-gold-500/40 bg-gold-500/10 px-2 py-1.5'
                               : selectable
                                 ? 'group flex items-center gap-2 rounded-lg border border-transparent px-2 py-1.5 transition-colors hover:bg-ink-50'
@@ -434,15 +477,15 @@ export function FilterPanel({
                           >
                             <input
                               type="checkbox"
-                              checked={selected}
+                              checked={inWorkspace}
                               disabled={!selectable}
-                              onChange={() => onToggleVillage(village.id)}
+                              onChange={() => toggleWorkspaceVillage(village.id)}
                               className="sr-only"
                             />
                             <span
                               aria-hidden="true"
                               className={
-                                selected
+                                inWorkspace
                                   ? 'flex h-4 w-4 shrink-0 items-center justify-center rounded border border-gold-500 bg-gold-500 text-white'
                                   : 'flex h-4 w-4 shrink-0 items-center justify-center rounded border border-ink-300 bg-white text-transparent transition-colors group-hover:border-ink-400'
                               }
@@ -451,8 +494,14 @@ export function FilterPanel({
                             </span>
                             <span className="min-w-0 flex-1">
                               <span className="flex items-center gap-1.5">
-                                <span className="truncate text-[11.5px] font-semibold text-ink-800">{village.name}</span>
+                                <span className="truncate text-[11.5px] font-semibold text-ink-800">
+                                  {village.name}
+                                </span>
                                 {boundaryBadge(village)}
+                                {excluded ? (
+                                  <Badge tone="slate" className="ml-1">Excluded</Badge>
+                                ) : null}
+                                {isExtra ? <Badge tone="gold" className="ml-1">Added</Badge> : null}
                               </span>
                               <span className="mt-0.5 flex items-center gap-1.5 text-[10px] text-ink-400">
                                 <span
@@ -460,8 +509,21 @@ export function FilterPanel({
                                   style={{ backgroundColor: acColors[village.acId] }}
                                 />
                                 <span className="truncate">{village.mandalName}</span>
-                                <span className="text-ink-300">·</span>
-                                <span className="tabular-nums">{formatNumber(village.population)}</span>
+                                {inSelectedMandal && !isExtra ? (
+                                  <>
+                                    <span className="text-ink-300">·</span>
+                                    <span className="text-[10px] text-ink-400">
+                                      {baselineIncluded ? 'in mandal' : 'excluded'}
+                                    </span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <span className="text-ink-300">·</span>
+                                    <span className="tabular-nums text-[10px] text-ink-400">
+                                      {formatNumber(village.population)}
+                                    </span>
+                                  </>
+                                )}
                               </span>
                             </span>
                           </label>
@@ -501,7 +563,7 @@ export function FilterPanel({
             ) : (
               <ul className="space-y-0.5">
                 {filteredMandals.map((mandal) => {
-                  const selected = selectedIds.includes(mandal.id)
+                  const selected = selectedMandalIds.includes(mandal.id)
                   return (
                     <li key={mandal.id}>
                       <div
@@ -573,21 +635,21 @@ export function FilterPanel({
               className="flex w-full items-center justify-center gap-2 rounded-lg border border-ink-800 bg-ink-900 px-3 py-2 text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-ink-800 disabled:cursor-not-allowed disabled:opacity-40"
               disabled={
                 showVillageList
-                  ? selectedVillageIds.length === 0 && filteredVillages.length === 0
-                  : selectedIds.length === 0 && filteredMandals.length === 0
+                  ? selectedVillageIds.length === 0 && workspaceVillageCount === 0 && filteredVillages.length === 0
+                  : selectedMandalIds.length === 0 && workspaceVillageCount === 0 && filteredMandals.length === 0
               }
             >
               <Download className="h-3.5 w-3.5" />
               {isMixedMode
-                ? selectedIds.length > 0 || selectedVillageIds.length > 0
-                  ? `Export sandbox · ${selectedIds.length} mandal${selectedIds.length === 1 ? '' : 's'} + ${selectedVillageIds.length} village${selectedVillageIds.length === 1 ? '' : 's'}`
+                ? selectedMandalIds.length > 0 || workspaceVillageCount > 0
+                  ? `Export sandbox · ${selectedMandalIds.length} mandal${selectedMandalIds.length === 1 ? '' : 's'} + ${workspaceVillageCount} village${workspaceVillageCount === 1 ? '' : 's'}`
                   : `Export ${filteredVillages.length} filtered villages`
                 : isVillageMode
                   ? selectedVillageIds.length > 0
-                    ? `Export ${selectedVillageIds.length} selected village${selectedVillageIds.length === 1 ? '' : 's'}`
+                    ? `Export ${selectedVillageIds.length} village${selectedVillageIds.length === 1 ? '' : 's'}`
                     : `Export ${filteredVillages.length} filtered village${filteredVillages.length === 1 ? '' : 's'}`
-                  : selectedIds.length > 0
-                    ? `Export ${selectedIds.length} selected mandal${selectedIds.length === 1 ? '' : 's'}`
+                  : selectedMandalIds.length > 0
+                    ? `Export ${selectedMandalIds.length} selected mandal${selectedMandalIds.length === 1 ? '' : 's'}`
                     : `Export ${filteredMandals.length} filtered mandal${filteredMandals.length === 1 ? '' : 's'}`}
             </button>
             <div className="mt-2 flex items-center justify-between text-[10px] text-ink-400">

@@ -40,6 +40,7 @@ BASE = ROOT.parent
 TGRAC = BASE / "adilabad_pc01_data" / "villages_in_depth" / "raw"
 DATAMEET = BASE / "adilabad_pc01_data" / "raw" / "datameet_extracted" / "ac.geojson"
 WORKBOOK = BASE / "Analasys (1).xlsx"
+CASTE_WORKBOOK = BASE / "Master file Final Nirmal.xlsx"
 BACKUP = Path("/data/user/0/ai.antigem/files/usr/tmp/adilabad-pc-backup/data/adilabad-data.json")
 OUT = ROOT / "src" / "data"
 GEO = OUT / "geo"
@@ -166,6 +167,262 @@ TOWN_VILLAGE_KEYS = {
     "Thallapalle (CT)": [("Mancherial", "Naspur", "Thallapalle")],
     "Chennur (CT)": [("Mancherial", "Chennur", "Chennur")],
 }
+
+
+# ---------------------------------------------------------------------------
+# Religion / community profile (Nirmal district only)
+# ---------------------------------------------------------------------------
+# The only supplied person-level religion and caste enumeration is the Nirmal
+# 2026 electoral-roll extract. It covers eight Nirmal mandals. The workbook's
+# village spellings differ from the TGRAC/Census spellings, so aliases below
+# resolve them onto the dashboard's Village_ID rows. Anything that cannot be
+# resolved confidently is left without a profile rather than forced.
+CASTE_MANDAL_ALIASES = {
+    "Nirmal_Rural": "Nirmal Rural",
+}
+
+CASTE_VILLAGE_ALIASES = {
+    ("Nirmal", "gajulpet"): "nirmal",
+    ("Nirmal", "vishwanathpet"): "nirmal",
+    ("Nirmal", "siddapur"): "nirmal",
+    ("Nirmal", "somwarpet"): "nirmal",
+    ("Narsapur_G", "narsapur g"): "narsapur",
+    ("Narsapur_G", "kusli"): "kurli",
+    ("Narsapur_G", "temburni"): "temborni",
+    ("Sarangapur", "kowtla b"): "kowtla buzurg",
+    ("Sarangapur", "sarangapur"): "sarangpur",
+    ("Sarangapur", "beervelli"): "beeravelli",
+    ("Sarangapur", "chincholi b"): "chincholi buzurg",
+    ("Sarangapur", "chincholi m"): "chincholi malak",
+    ("Sarangapur", "borigaon j"): "boregaon",
+    ("Sarangapur", "gopal pet"): "gopalpet",
+    ("Sarangapur", "ponkooru swarna"): "ponkur",
+    ("Sarangapur", "jam peddur"): "jam",
+    ("Sarangapur", "pyaramooru"): "pyaramur",
+    ("Sarangapur", "vaikunthapur"): "vaikuntapur",
+    ("Sarangapur", "godisera"): "godsera",
+    ("Sarangapur", "kankata"): "kamkati",
+    ("Sarangapur", "nagapur ravindra nagar"): "nagapur",
+    ("Mamda", "koritikal"): "koratikal",
+    ("Mamda", "dimma durthi"): "dimmadurthy",
+    ("Mamda", "naldurthy"): "naldurthi",
+    ("Mamda", "gaidpalli"): "gayadpalle",
+    ("Mamda", "kappanpalli"): "kappanpalle",
+    ("Mamda", "kishan raopet"): "kishanraopet",
+    ("Mamda", "kotha lingam palli"): "kotha lingampalle r c",
+    ("Mamda", "arepalli"): "arepalle",
+    ("Mamda", "rayadhari"): "raidhari",
+    ("Mamda", "raasimatla"): "rasimatla",
+    ("Mamda", "burugu palli"): "burugupalle",
+    ("Mamda", "adarshanagar"): "adarsanagar r c kothur",
+    ("Mamda", "vastapur"): "vasthapur",
+    ("Mamda", "new sangvi"): "kothasangvi rc",
+    ("Dilawarpur", "gundampalli"): "gundampalle",
+    ("Dilawarpur", "kalwa"): "kalva",
+    ("Dilawarpur", "bansapalli"): "banaspalle",
+    ("Dilawarpur", "madegaon"): "malegaon",
+    ("Dilawarpur", "samundar palli"): "samanderpalle",
+    ("Dilawarpur", "new lolam r c"): "new lolam rc",
+    ("Laxmanchanda", "parpalli"): "parpalle",
+    ("Laxmanchanda", "wadyal"): "waddyal",
+    ("Laxmanchanda", "wadyal thanda"): "waddyal",
+    ("Laxmanchanda", "peechera"): "peechara",
+    ("Laxmanchanda", "chaman palli"): "chamanpalle",
+    ("Laxmanchanda", "chintal chanda"): "chinthalchanda",
+    ("Laxmanchanda", "munipelly"): "munipalle",
+    ("Laxmanchanda", "borigoan"): "boregaon",
+    ("Laxmanchanda", "kanakapur"): "kanakpur",
+    ("Laxmanchanda", "new kanjar"): "kanjar",
+    ("Laxmanchanda", "tirpelli"): "thiripalle",
+    ("Laxmanchanda", "narsapur w"): "narsapur b",
+    ("Soan", "siddalakunta"): "siddulkunta new",
+    ("Soan", "pochampad"): "old pochampad",
+    ("Soan", "kuchan palli"): "kuchanpalle",
+    ("Soan", "sangam pet"): "sangampet",
+    ("Soan", "local velmal r c"): "local velmal",
+    ("Soan", "gam jal"): "gamjal",
+    ("Soan", "new bopparam r c"): "new bopparam",
+    ("Nirmal Rural", "ratnapur kaandly"): "ratnapur kandli",
+    ("Nirmal Rural", "yellapelli"): "yellapalle",
+    ("Nirmal Rural", "medipally"): "madpalle",
+    ("Nirmal Rural", "bhagya nagar"): "bagyanagar",
+    ("Nirmal Rural", "neelayi pet"): "neelaipet",
+    ("Nirmal Rural", "yellareddypet"): "yellareddipet",
+    ("Nirmal Rural", "thamsha"): "thamsa",
+    ("Nirmal Rural", "mujgi r c"): "new mujigi",
+}
+
+# Telangana BC grouping (G.O.Ms.No. 3, BC Welfare (OP), 14.08.2014, as amended).
+# The source records sub-caste, not the official group, so this is a documented
+# crosswalk: recognised sub-castes are grouped; anything else stays "unclassified".
+BC_GROUP_NAMES = {
+    "A": {
+        "agnikulakshatriya", "palli", "vadabalija", "bestha", "jalari", "gangavar",
+        "gangaputra", "goondla", "vanyakulakshatriya", "balasanthu", "bahurupi",
+        "bahurupula", "budabukkala", "rajaka", "chakali", "vannar", "dasari",
+        "dommara", "dommari", "gangiredlavaru", "gangireddula", "jangam", "jogi",
+        "katipapala", "medari", "medhari", "mondivaru", "mondibanda", "mangali",
+        "nayibrahmin", "nayeebrahmin", "pamula", "pardhi", "pambala",
+        "peddammavandlu", "devaravandlu", "yellammavandlu", "mutyalammavandlu",
+        "dammali", "veeramushti", "valmiki", "boya", "bedar", "gudala", "kanjara",
+        "kepmare", "reddika", "mondepatta", "nokkar", "pariki muggula", "chopemari",
+        "kaikadi", "joshinandiwalas", "odde", "oddilu", "vaddi", "vaddelu",
+        "vaddera", "vaddabhovi", "vadiyaraj", "waddera", "mandula", "mehtar",
+        "kunapuli", "patra", "bukka ayyavar", "bukka ayyavars", "gotrala",
+        "poosala", "sikligar", "saikalgar", "siddula", "rajannala", "rajannalu",
+        "kasikapadi", "kasikapudi",
+    },
+    "B": {
+        "aryakshatriya", "nakashi", "nakhas", "chittari", "giniyar", "chitrakara",
+        "devanga", "goud", "gouda", "ediga", "gamalla", "gandla", "telikula",
+        "devathilakula", "kummara", "kummari", "kulala", "salivahana",
+        "karikalabhakthulu", "kaikolan", "kaikala", "karnabhakthulu", "kuruba",
+        "kuruma", "neelakanthi", "patkar", "khatri", "perika", "padmasali",
+        "padmashali", "pattusali", "swakulasali", "thogata", "thogati",
+        "viswabrahmin", "ausula", "kamsali", "kammari", "kanchari", "vadla",
+        "vadra", "vadrangi", "ousali", "lodh", "lodhi", "lodha", "bondili",
+        "are marathi", "marati", "maratha", "neeli", "budubunjala", "bhunjwa",
+        "sisa kammari", "charys",
+    },
+    "D": {
+        "arekatika", "katika", "are suryavamshi", "bhatraju", "batturaju",
+        "chippolu", "mera", "hatkar", "jingar", "koshti", "kachi", "surya balija",
+        "krishnabalija", "bukka", "mathura", "mali", "mudiraj", "mutrasi",
+        "tenugollu", "tenugu", "mudhiraj", "munnurukapu", "passi", "rangarez",
+        "rangari", "bhavasara kshatriya", "sadhuchetty", "satani", "tammali",
+        "thammali", "uppara", "sagara", "vanjara", "vanjari", "yadava", "golla",
+        "are", "arevallu", "arollu", "arekapu", "sondi", "sundi", "varala",
+        "sistakaranam", "lakkamarikapu", "veerashaiva", "lingayat", "lingabalija",
+        "kurmi", "lingaithala",
+    },
+    "E": {
+        "achchukattalavandlu", "singali", "singamvallu", "attar saibulu",
+        "attarollu", "dhobi muslim", "faqir", "fakeer", "garadi muslim",
+        "gosangi", "guddi eluguvallu", "hajam", "nai", "labbi", "labba",
+        "pakeerla", "qureshi", "kureshi", "shaik", "sheikh", "siddi",
+        "turaka kasha", "benthala", "bontal", "bonta", "bonta",
+    },
+}
+
+
+def norm_text(value: str) -> str:
+    return re.sub(r"[^a-z0-9]+", " ", (value or "").lower()).strip()
+
+
+def bc_group(subcaste: str) -> str:
+    key = norm_text(subcaste)
+    for group, names in BC_GROUP_NAMES.items():
+        if key in names:
+            return group
+    return "unclassified"
+
+
+def read_caste_profiles(valid_targets):
+    """Aggregate the Nirmal person-level roll extract to Village_ID level.
+
+    Returns a dict keyed by ``(canonical_mandal, normalised_village_name)``.
+    Counts are people on the electoral roll, not 2011 Census population; the UI
+    labels them accordingly and never scales them onto population.
+    """
+    import openpyxl
+
+    if not CASTE_WORKBOOK.exists():
+        return {}
+
+    workbook = openpyxl.load_workbook(CASTE_WORKBOOK, data_only=True, read_only=True)
+    sheet = workbook["Master Data"]
+    iterator = sheet.iter_rows(values_only=True)
+    header = next(iterator)
+    columns = {str(value).strip(): index for index, value in enumerate(header)}
+    required = ["Mandal", "Villege NaME", "Cast", "Religion", "Sub Caste"]
+    for name in required:
+        if name not in columns:
+            raise SystemExit(f"Caste workbook is missing column {name!r}")
+
+    grouped = {}
+
+    def bucket(key):
+        item = grouped.get(key)
+        if item is None:
+            item = {
+                "records": 0,
+                "religion": {"hindu": 0, "muslim": 0, "christian": 0, "other": 0, "notStated": 0},
+                "social": {"sc": 0, "st": 0, "bcHindu": 0, "oc": 0, "muslim": 0, "christian": 0, "other": 0},
+                "bcGroups": {"A": 0, "B": 0, "C": 0, "D": 0, "E": 0, "unclassified": 0},
+                "bcSubcastes": defaultdict(int),
+            }
+            grouped[key] = item
+        return item
+
+    for row in iterator:
+        if not row:
+            continue
+        raw_mandal = (row[columns["Mandal"]] or "").strip()
+        raw_village = (row[columns["Villege NaME"]] or "").strip()
+        if not raw_mandal or not raw_village:
+            continue
+        mandal = CASTE_MANDAL_ALIASES.get(raw_mandal, raw_mandal)
+        village_key = norm_text(raw_village)
+        target = CASTE_VILLAGE_ALIASES.get((mandal, village_key), village_key)
+        if (mandal, target) not in valid_targets:
+            continue
+
+        cast = norm_text(str(row[columns["Cast"]] or ""))
+        religion_raw = norm_text(str(row[columns["Religion"]] or ""))
+        subcaste = str(row[columns["Sub Caste"]] or "").strip()
+
+        item = bucket((mandal, target))
+        item["records"] += 1
+
+        if religion_raw in ("hindu",):
+            item["religion"]["hindu"] += 1
+        elif religion_raw in ("muslim", "muslims"):
+            item["religion"]["muslim"] += 1
+        elif religion_raw in ("christian", "christians", "cristean", "cristeans"):
+            item["religion"]["christian"] += 1
+        elif not religion_raw:
+            item["religion"]["notStated"] += 1
+        else:
+            item["religion"]["other"] += 1
+
+        if cast == "sc":
+            item["social"]["sc"] += 1
+        elif cast == "st":
+            item["social"]["st"] += 1
+        elif cast == "bc":
+            if religion_raw == "hindu":
+                item["social"]["bcHindu"] += 1
+            else:
+                item["social"]["other"] += 1
+            if subcaste:
+                item["bcSubcastes"][subcaste] += 1
+                item["bcGroups"][bc_group(subcaste)] += 1
+            else:
+                item["bcGroups"]["unclassified"] += 1
+        elif cast == "oc":
+            item["social"]["oc"] += 1
+        elif religion_raw in ("muslim", "muslims") or cast == "muslims":
+            item["social"]["muslim"] += 1
+        elif religion_raw in ("christian", "christians", "cristean", "cristeans") or cast == "cristeans":
+            item["social"]["christian"] += 1
+        else:
+            item["social"]["other"] += 1
+
+    profiles = {}
+    for (mandal, target), item in grouped.items():
+        profiles[(mandal, target)] = {
+            "source": "Nirmal 2026 electoral-roll enumeration",
+            "rollYear": 2026,
+            "records": item["records"],
+            "religion": item["religion"],
+            "social": item["social"],
+            "bcGroups": item["bcGroups"],
+            "bcSubcastes": [
+                {"name": name, "count": count, "group": bc_group(name)}
+                for name, count in sorted(item["bcSubcastes"].items(), key=lambda kv: (-kv[1], kv[0]))
+            ],
+        }
+    return profiles
 
 
 def load_json(path: Path):
@@ -401,6 +658,17 @@ def main():
     if len(mandal_features) != 73:
         raise SystemExit(f"Expected 73 TGRAC mandals, found {len(mandal_features)}")
 
+    # Religion / community profiles are available only for the eight Nirmal
+    # mandals in the 2026 roll extract. Resolve them once onto the TGRAC names.
+    valid_targets = {
+        (
+            canonical_mandal(feature["properties"].get("Mandal")),
+            norm_text(feature["properties"].get("Village") or ""),
+        )
+        for feature in village_features
+    }
+    caste_profiles = read_caste_profiles(valid_targets)
+
     # ---------------- urban towns ----------------
     towns_raw = read_towns()
     if sum(town["population"] for town in towns_raw) != 760259:
@@ -476,6 +744,7 @@ def main():
 
         bbox = feature_bbox(feature.get("geometry"))
         lng, lat = label_point(feature.get("geometry"))
+        caste_profile = caste_profiles.get((mandal, norm_text(props.get("Village") or "")))
         row = {
             "id": f"v-{props['OBJECTID']}",
             "name": (props.get("Village") or "").strip(),
@@ -498,6 +767,7 @@ def main():
             "stMale": int(props.get("M_ST") or 0) if population else None,
             "stFemale": int(props.get("F_ST") or 0) if population else None,
             "scSt": int(props.get("P_SC") or 0) + int(props.get("P_ST") or 0),
+            "casteProfile": caste_profile,
             "bbox": bbox,
             "labelPoint": [lng, lat] if bbox else None,
             "polygonIds": [f"v-{props['OBJECTID']}"],
@@ -509,6 +779,14 @@ def main():
 
     if len(villages) != 1613:
         raise SystemExit(f"Expected 1,613 populated village rows, found {len(villages)}")
+
+    caste_villages = [village for village in villages if village.get("casteProfile")]
+    caste_records = sum(village["casteProfile"]["records"] for village in caste_villages)
+    caste_population = sum(village["population"] for village in caste_villages)
+    caste_mandals = sorted({village["mandalId"] for village in caste_villages})
+    muslim_records = sum(village["casteProfile"]["religion"]["muslim"] for village in caste_villages)
+    hindu_records = sum(village["casteProfile"]["religion"]["hindu"] for village in caste_villages)
+    christian_records = sum(village["casteProfile"]["religion"]["christian"] for village in caste_villages)
 
     # ---------------- mandals ----------------
     mandals = []
@@ -1153,12 +1431,27 @@ def main():
             status="warn",
         ),
         check(
+            "community-profile",
+            "Villages with religion / community profile",
+            len(villages),
+            len(caste_villages),
+            (
+                f"{len(caste_villages)} of {len(villages):,} selectable villages carry a religion/BC profile "
+                f"({caste_records:,} roll records, {caste_population:,} people) from the eight-mandal Nirmal "
+                "2026 electoral-roll enumeration. All other villages are left blank, not estimated."
+            ),
+            status="warn" if len(caste_villages) < len(villages) else "pass",
+        ),
+        check(
             "muslim",
-            "Muslim population records",
-            0,
-            0,
-            "No Muslim/community workbook was supplied; the field is left empty.",
-            status="warn",
+            "Muslim roll records (Nirmal profile)",
+            muslim_records,
+            muslim_records,
+            (
+                f"{muslim_records:,} Muslim, {hindu_records:,} Hindu and {christian_records:,} Christian records "
+                "are counted where the Nirmal profile exists; no region-wide religion total is claimed."
+            ),
+            status="warn" if caste_villages else "warn",
         ),
         check(
             "natural-layers",
@@ -1217,8 +1510,21 @@ def main():
         },
         {
             "severity": "warning",
-            "field": "muslim",
-            "message": "No Muslim population data was supplied. The field is left empty, not estimated.",
+            "field": "community_profile",
+            "message": (
+                f"Religion, SC/ST/BC and BC sub-caste counts come from the Nirmal 2026 electoral-roll enumeration and cover "
+                f"{len(caste_villages)} of {len(villages):,} villages in {len(caste_mandals)} Nirmal mandals. "
+                "Villages outside that extract are left blank, not estimated; the dashboard shows coverage on every selection."
+            ),
+        },
+        {
+            "severity": "info",
+            "field": "bc_groups",
+            "message": (
+                "BC-A/B/C/D/E are a documented crosswalk from the recorded sub-caste to the Telangana BC list "
+                "(G.O.Ms.No. 3, 14.08.2014). Unrecognised sub-castes are kept as 'unclassified'; BC-C and BC-E are not "
+                "separately enumerated in the source."
+            ),
         },
         {
             "severity": "warning",
@@ -1242,7 +1548,24 @@ def main():
         {"field": "Male / female", "scope": "Village / mandal / AC / district / region", "status": "available", "source": "Census 2011 village master"},
         {"field": "SC / ST totals and gender", "scope": "Village / mandal / AC / district / region", "status": "available", "source": "Census 2011 village master"},
         {"field": "Urban / rural", "scope": "Village / mandal / AC / district / region", "status": "available", "source": "22 Census 2011 town rows"},
-        {"field": "Muslim population", "scope": "All levels", "status": "unavailable", "source": "No community workbook supplied"},
+        {
+            "field": "Religion (Hindu / Muslim / Christian)",
+            "scope": "Nirmal: 8 mandals, village level",
+            "status": "partial",
+            "source": "Nirmal 2026 electoral-roll enumeration (roll records, not 2011 Census)",
+        },
+        {
+            "field": "Social category (SC / ST / Hindu BC / OC / Muslim / Christian)",
+            "scope": "Nirmal: 8 mandals, village level",
+            "status": "partial",
+            "source": "Nirmal 2026 electoral-roll enumeration",
+        },
+        {
+            "field": "BC sub-castes and BC-A/B/C/D/E groups",
+            "scope": "Nirmal: 8 mandals, village level",
+            "status": "partial",
+            "source": "Recorded sub-caste + Telangana BC list crosswalk; unrecognised = unclassified",
+        },
         {"field": "2023 electors / votes / turnout", "scope": "Whole AC (official)", "status": "supplemented-official", "source": "ECI 2023 Assembly detailed results"},
         {"field": "2023 party vote totals", "scope": "AC", "status": "partial", "source": "Winner + runner-up counts; remainder grouped as Others"},
         {"field": "2019 / 2024 Lok Sabha winners", "scope": "PC", "status": "supplemented-official", "source": "ECI Lok Sabha results"},
@@ -1292,6 +1615,15 @@ def main():
             "exists": WORKBOOK.exists(),
         },
         {
+            "name": "Master file Final Nirmal.xlsx",
+            "type": "Excel",
+            "usedFor": (
+                "Person-level religion, caste, sub-caste and BC group profile for eight Nirmal mandals "
+                f"({caste_records:,} roll records across {len(caste_villages)} villages)"
+            ),
+            "exists": CASTE_WORKBOOK.exists(),
+        },
+        {
             "name": "ECI Telangana 2023 detailed results",
             "type": "PDF / workbook",
             "usedFor": "Official 2023 AC electors, votes, winners and runner-up counts",
@@ -1333,6 +1665,9 @@ def main():
             "matchedMandalFeatures": len(mandal_geo_features),
             "unmatchedGisMandals": 0,
             "villageGeoFeatures": len(village_geo["features"]),
+            "casteProfileVillages": len(caste_villages),
+            "casteProfileMandals": len(caste_mandals),
+            "casteProfileRecords": caste_records,
         },
         "checks": checks,
         "flags": flags,
@@ -1358,7 +1693,12 @@ def main():
             "roll": "CEO Telangana SSR-2025 official AC summary for all ten ACs",
             "form20": "Not supplied; no mandal-level shares are estimated",
             "splitMandals": f"{len(split_mandals)} mandals span more than one AC; village rows keep their own AC",
-            "muslim": "Not supplied; left empty",
+            "communityProfile": (
+                f"Nirmal 2026 electoral-roll enumeration: {len(caste_villages)} villages, {len(caste_mandals)} mandals, "
+                f"{caste_records:,} roll records. Counts are roll records and shares are of the enumerated profile, not "
+                "2011 population; uncovered villages stay blank. BC groups follow the Telangana BC list; unrecognised "
+                "sub-castes are 'unclassified'."
+            ),
         },
         "geometry": {
             "mandals": len(mandal_geo_features),
