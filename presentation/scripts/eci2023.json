@@ -1,0 +1,897 @@
+{
+ "1": {
+  "no": 1,
+  "name": "Sirpur",
+  "electors": 227164,
+  "cands": [
+   {
+    "party": "BJP",
+    "votes": 63702,
+    "line": "MALE 44 GENERAL BJP Lotus 63302 400 63702 34.09"
+   },
+   {
+    "party": "BHRS",
+    "votes": 60614,
+    "line": "2 Koneru Konappa MALE 69 GENERAL BHRS Car 60379 235 60614 32.43"
+   },
+   {
+    "party": "BSP",
+    "votes": 44646,
+    "line": "3 R.s. Praveen Kumar MALE 56 GENERAL BSP Elephant 44151 495 44646 23.89"
+   },
+   {
+    "party": "INC",
+    "votes": 8427,
+    "line": "4 Rraavi Srinwass MALE 49 GENERAL INC Hand 8406 21 8427 4.51"
+   },
+   {
+    "party": "NOTA",
+    "votes": 2196,
+    "line": "5 Nota NOTA NOTA 2193 3 2196 1.18"
+   },
+   {
+    "party": "IND",
+    "votes": 1813,
+    "line": "6 Yelumule Manohar MALE 29 GENERAL IND Road roller 1812 1 1813 0.97"
+   },
+   {
+    "party": "IND",
+    "votes": 1324,
+    "line": "MALE 45 GENERAL IND 1324 0 1324 0.71"
+   },
+   {
+    "party": "IND",
+    "votes": 1301,
+    "line": "8 Dasari Venkatesh MALE 43 GENERAL IND Camera 1300 1 1301 0.7"
+   },
+   {
+    "party": "PRCP",
+    "votes": 1085,
+    "line": "MALE 41 SC PRCP Gas stove 1084 1 1085 0.58"
+   },
+   {
+    "party": "IPBP",
+    "votes": 627,
+    "line": "10 Kamra Nagesh MALE 33 SC IPBP Trumpet 626 1 627 0.34"
+   },
+   {
+    "party": "AIFB",
+    "votes": 360,
+    "line": "MALE 33 SC AIFB Lion 358 2 360 0.19"
+   },
+   {
+    "party": "GGP",
+    "votes": 305,
+    "line": "MALE 50 ST GGP Saw 305 0 305 0.16"
+   },
+   {
+    "party": "NIP",
+    "votes": 246,
+    "line": "MALE 51 SC NIP Pot 246 0 246 0.13"
+   },
+   {
+    "party": "RPI",
+    "votes": 234,
+    "line": "14 Jadi. Deepak MALE 39 SC RPI Gas cylinder 233 1 234 0.13"
+   }
+  ],
+  "general": 185719,
+  "postal": 1161,
+  "total": 186880,
+  "turnout": 82.27
+ },
+ "2": {
+  "no": 2,
+  "name": "Chennur (SC)",
+  "electors": 188417,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 87541,
+    "line": "1 Vivek Venkat Swamy MALE 66 SC INC Hand 86427 1114 87541 57.51"
+   },
+   {
+    "party": "BHRS",
+    "votes": 50026,
+    "line": "2 Balka Suman MALE 40 SC BHRS Car 49809 217 50026 32.86"
+   },
+   {
+    "party": "BJP",
+    "votes": 3375,
+    "line": "3 Durgam Ashok MALE 48 SC BJP Lotus 3291 84 3375 2.22"
+   },
+   {
+    "party": "IND",
+    "votes": 2166,
+    "line": "4 Thungapindi Ramesh MALE 45 SC IND containing 2165 1 2166 1.42"
+   },
+   {
+    "party": "NOTA",
+    "votes": 1792,
+    "line": "5 Nota NOTA NOTA 1787 5 1792 1.18"
+   },
+   {
+    "party": "IND",
+    "votes": 1444,
+    "line": "MALE 31 SC IND Apple 1444 0 1444 0.95"
+   },
+   {
+    "party": "BSP",
+    "votes": 1398,
+    "line": "7 Dasarapu Srinivas MALE 48 SC BSP Elephant 1384 14 1398 0.92"
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 948,
+    "line": "8 Nandipati Raju MALE 35 SC DHRMSMJP 946 2 948 0.62"
+   },
+   {
+    "party": "SP(I)",
+    "votes": 837,
+    "line": "9 Mothe Rajalingu MALE 44 SC SP(I) Matchbox 833 4 837 0.55"
+   },
+   {
+    "party": "IND",
+    "votes": 832,
+    "line": "10 Durgam Sammaiah MALE 35 SC IND Bucket 831 1 832 0.55"
+   },
+   {
+    "party": "AIFB",
+    "votes": 579,
+    "line": "11 Sogala Sanjeev MALE 44 SC AIFB Lion 579 0 579 0.38"
+   },
+   {
+    "party": "TLGNARJYS",
+    "votes": 405,
+    "line": "12 Vadlakonda Rajam MALE 51 SC TLGNARJYS Gas cylinder 405 0 405 0.27"
+   },
+   {
+    "party": "BMUP",
+    "votes": 337,
+    "line": "13 Moyyi Venugopal MALE 54 SC BMUP Cot 336 1 337 0.22"
+   },
+   {
+    "party": "PS",
+    "votes": 304,
+    "line": "14 Mahesh Salluri MALE 28 SC PS Whistle 303 1 304 0.2"
+   },
+   {
+    "party": "AIMEP",
+    "votes": 246,
+    "line": "MALE 38 SC AIMEP Diamond 246 0 246 0.16"
+   }
+  ],
+  "general": 150786,
+  "postal": 1444,
+  "total": 152230,
+  "turnout": 80.79
+ },
+ "3": {
+  "no": 3,
+  "name": "Bellampalli (SC)",
+  "electors": 173500,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 82217,
+    "line": "1 Gaddam Vinod MALE 67 SC INC Hand 81442 775 82217 P5a7g.e9 61"
+   },
+   {
+    "party": "BHRS",
+    "votes": 45339,
+    "line": "2 Durgam Chinnaiah MALE 52 SC BHRS Car 45163 176 45339 31.96"
+   },
+   {
+    "party": "BJP",
+    "votes": 3812,
+    "line": "3 Amurajula Sridevi FEMALE 51 SC BJP Lotus 3751 61 3812 2.69"
+   },
+   {
+    "party": "IND",
+    "votes": 2357,
+    "line": "4 Dagam Srinivas MALE 44 SC IND Television 2357 0 2357 1.66"
+   },
+   {
+    "party": "NOTA",
+    "votes": 2179,
+    "line": "5 Nota NOTA NOTA 2168 11 2179 1.54"
+   },
+   {
+    "party": "IND",
+    "votes": 1512,
+    "line": "6 Durge Eshwar MALE 38 SC IND Mike 1512 0 1512 1.07"
+   },
+   {
+    "party": "RPI",
+    "votes": 1289,
+    "line": "7 Srinivas Ramtenki MALE 28 SC RPI Computer 1286 3 1289 0.91"
+   },
+   {
+    "party": "BSP",
+    "votes": 1183,
+    "line": "8 Narsaiah Jadi MALE 52 SC BSP Elephant 1169 14 1183 0.83"
+   },
+   {
+    "party": "IND",
+    "votes": 606,
+    "line": "9 Ambala Mahendar MALE 45 SC IND Ring 606 0 606 0.43"
+   },
+   {
+    "party": "BCYP",
+    "votes": 387,
+    "line": "10 Ramagiri Sripathi MALE 39 SC BCYP Ganna kisan 387 0 387 0.27"
+   },
+   {
+    "party": "SP(I)",
+    "votes": 340,
+    "line": "11 Perugu Ravinder MALE 42 SC SP(I) 339 1 340 0.24"
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 258,
+    "line": "MALE 51 SC DHRMSMJP 258 0 258 0.18"
+   },
+   {
+    "party": "BMUP",
+    "votes": 198,
+    "line": "13 Padma Yedla FEMALE 43 SC BMUP Cot 197 1 198 0.14"
+   },
+   {
+    "party": "CPIM",
+    "votes": 186,
+    "line": "14 Gogarla Shankar MALE 51 SC CPIM Saw 186 0 186 0.13"
+   }
+  ],
+  "general": 140821,
+  "postal": 1042,
+  "total": 141863,
+  "turnout": 81.77
+ },
+ "4": {
+  "no": 4,
+  "name": "Mancherial",
+  "electors": 275141,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 105945,
+    "line": "MALE 63 GENERAL INC Hand 104260 1685 105945 55.03"
+   },
+   {
+    "party": "BJP",
+    "votes": 39829,
+    "line": "2 Raghunath Verabelli MALE 51 GENERAL BJP Lotus 39370 459 39829 20.69"
+   },
+   {
+    "party": "BHRS",
+    "votes": 37989,
+    "line": "MALE 71 GENERAL BHRS Car 37734 255 37989 19.73"
+   },
+   {
+    "party": "IND",
+    "votes": 1890,
+    "line": "4 Soulla Sandeep MALE 35 GENERAL IND Road roller 1889 1 1890 0.98"
+   },
+   {
+    "party": "BSP",
+    "votes": 1280,
+    "line": "5 Thota Srinivas MALE 41 GENERAL BSP Elephant 1259 21 1280 0.66"
+   },
+   {
+    "party": "IND",
+    "votes": 1054,
+    "line": "6 Pranay Gangareddy MALE 25 GENERAL IND Box 1054 0 1054 0.55"
+   },
+   {
+    "party": "NOTA",
+    "votes": 942,
+    "line": "7 Nota NOTA NOTA 926 16 942 0.49"
+   },
+   {
+    "party": "IND",
+    "votes": 740,
+    "line": "MALE 57 GENERAL IND Gas cylinder 739 1 740 0.38"
+   },
+   {
+    "party": "IND",
+    "votes": 636,
+    "line": "9 Naheem Pasha Md MALE 32 GENERAL IND Almirah 630 6 636 0.33"
+   },
+   {
+    "party": "IND",
+    "votes": 515,
+    "line": "10 Rangu Mallesham MALE 53 GENERAL IND Ganna kisan 514 1 515 0.27"
+   },
+   {
+    "party": "IND",
+    "votes": 334,
+    "line": "MALE 48 GENERAL IND Gas stove 332 2 334 0.17"
+   },
+   {
+    "party": "IND",
+    "votes": 295,
+    "line": "12 Md. Ifthakar Ahmed MALE 57 GENERAL IND Diamond 294 1 295 0.15"
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 246,
+    "line": "13 Adunuri Ramesh MALE 48 GENERAL DHRMSMJP 244 2 246 0.13"
+   },
+   {
+    "party": "IND",
+    "votes": 218,
+    "line": "14 M. Krishna MALE 48 GENERAL IND Apple 218 0 218 0.11"
+   },
+   {
+    "party": "IND",
+    "votes": 169,
+    "line": "15 Ande Manga FEMALE 44 GENERAL IND Scissors 169 0 169 0.09"
+   },
+   {
+    "party": "VTRP",
+    "votes": 164,
+    "line": "16 Gorlapally Suresh MALE 29 SC VTRP Bat 161 3 164 0.09"
+   },
+   {
+    "party": "BARESP",
+    "votes": 136,
+    "line": "FEMALE 48 SC BARESP Pot 136 0 136 0.07"
+   },
+   {
+    "party": "AIFB",
+    "votes": 128,
+    "line": "MALE 39 GENERAL AIFB Lion 128 0 128 0.07"
+   }
+  ],
+  "general": 190057,
+  "postal": 2453,
+  "total": 192510,
+  "turnout": 69.97
+ },
+ "5": {
+  "no": 5,
+  "name": "Asifabad (ST)",
+  "electors": 226778,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 83052,
+    "line": "1 Kova Laxmi FEMALE 53 ST BHRS Car 82705 347 83052 44.97"
+   },
+   {
+    "party": "INC",
+    "votes": 60242,
+    "line": "2 Ajmera Shyam MALE 53 ST INC Hand 59629 613 60242 32.62"
+   },
+   {
+    "party": "IND",
+    "votes": 16469,
+    "line": "3 Kotnaka Vijay Kumar MALE 40 ST IND 16382 87 16469 8.92"
+   },
+   {
+    "party": "BJP",
+    "votes": 6613,
+    "line": "4 Ajmeera Athmarao MALE 38 ST BJP Lotus 6562 51 6613 3.58"
+   },
+   {
+    "party": "BSP",
+    "votes": 3544,
+    "line": "5 Kanaka Prabhakar MALE 46 ST BSP Elephant 3528 16 3544 Pa1g.9e2 2"
+   },
+   {
+    "party": "PRSHP",
+    "votes": 2567,
+    "line": "6 Ajmera Ram Nayak MALE 46 ST PRSHP Road roller 2562 5 2567 1.39"
+   },
+   {
+    "party": "IND",
+    "votes": 2093,
+    "line": "7 Sidam Anniga MALE 29 ST IND Ring 2089 4 2093 1.13"
+   },
+   {
+    "party": "IND",
+    "votes": 1534,
+    "line": "8 Kotnaka Kishanrao MALE 45 ST IND Almirah 1533 1 1534 0.83"
+   },
+   {
+    "party": "NOTA",
+    "votes": 1516,
+    "line": "9 Nota NOTA NOTA 1507 9 1516 0.82"
+   },
+   {
+    "party": "IND",
+    "votes": 1481,
+    "line": "MALE 32 ST IND Table 1479 2 1481 0.8"
+   },
+   {
+    "party": "IND",
+    "votes": 989,
+    "line": "MALE 61 ST IND Apple 987 2 989 0.54"
+   },
+   {
+    "party": "IND",
+    "votes": 847,
+    "line": "12 Pusam Sonerao MALE 26 ST IND Gas cylinder 847 0 847 0.46"
+   },
+   {
+    "party": "IND",
+    "votes": 838,
+    "line": "13 Rebbana Nagaraju MALE 37 ST IND 838 0 838 0.45"
+   },
+   {
+    "party": "GGP",
+    "votes": 759,
+    "line": "14 Athram Govardhan MALE 66 ST GGP Saw 750 9 759 0.41"
+   },
+   {
+    "party": "BMUP",
+    "votes": 664,
+    "line": "15 Bhukya Pallavi FEMALE 40 ST BMUP Cot 663 1 664 0.36"
+   },
+   {
+    "party": "IND",
+    "votes": 587,
+    "line": "16 Shidam Dharmu MALE 60 ST IND 587 0 587 0.32"
+   },
+   {
+    "party": "JAC",
+    "votes": 463,
+    "line": "17 Govind Bukya MALE 37 ST JAC Ganna kisan 463 0 463 0.25"
+   },
+   {
+    "party": "VTRP",
+    "votes": 408,
+    "line": "18 Nunavat Tirupati MALE 34 ST VTRP Bat 408 0 408 0.22"
+   }
+  ],
+  "general": 183519,
+  "postal": 1147,
+  "total": 184666,
+  "turnout": 81.43
+ },
+ "6": {
+  "no": 6,
+  "name": "Khanapur (ST)",
+  "electors": 220942,
+  "cands": [
+   {
+    "party": "INC",
+    "votes": 58870,
+    "line": "1 Vedma. Bhojju MALE 37 ST INC Hand 58210 660 58870 33.79"
+   },
+   {
+    "party": "BHRS",
+    "votes": 54168,
+    "line": "2 Johnson Naik Bhukya MALE 47 ST BHRS Car 53921 247 54168 31.09"
+   },
+   {
+    "party": "BJP",
+    "votes": 52398,
+    "line": "3 Ramesh Rathod MALE 57 ST BJP Lotus 51518 880 52398 30.07"
+   },
+   {
+    "party": "NOTA",
+    "votes": 2114,
+    "line": "4 Nota NOTA NOTA 2096 18 2114 1.21"
+   },
+   {
+    "party": "BSP",
+    "votes": 1706,
+    "line": "5 Bansilal Rathod MALE 38 ST BSP Elephant 1688 18 1706 0.98"
+   },
+   {
+    "party": "IND",
+    "votes": 1294,
+    "line": "6 Nethavath Rajender MALE 32 ST IND 1293 1 1294 0.74"
+   },
+   {
+    "party": "IND",
+    "votes": 1245,
+    "line": "7 Athram Ravindhar MALE 41 ST IND Road roller 1245 0 1245 0.71"
+   },
+   {
+    "party": "GGP",
+    "votes": 1068,
+    "line": "8 Asha Reddy Bontha MALE 55 ST GGP Saw 1068 0 1068 0.61"
+   },
+   {
+    "party": "IND",
+    "votes": 573,
+    "line": "9 Mohan MALE 63 ST IND Batsman 573 0 573 0.33"
+   },
+   {
+    "party": "CPIM",
+    "votes": 364,
+    "line": "10 Pendoor Priyanka FEMALE 33 ST CPIM Gas cylinder 363 1 364 0.21"
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 267,
+    "line": "11 Jadhav Prabas MALE 33 ST DHRMSMJP 265 2 267 0.15"
+   },
+   {
+    "party": "PPOI",
+    "votes": 172,
+    "line": "12 Kuthati Vijaya FEMALE 44 ST PPOI Flute 172 0 172 0.1"
+   }
+  ],
+  "general": 172412,
+  "postal": 1827,
+  "total": 174239,
+  "turnout": 78.86
+ },
+ "7": {
+  "no": 7,
+  "name": "Adilabad",
+  "electors": 240559,
+  "cands": [
+   {
+    "party": "BJP",
+    "votes": 67608,
+    "line": "1 Payal Shanker MALE 52 GENERAL BJP Lotus 66468 1140 67608 35.84"
+   },
+   {
+    "party": "BHRS",
+    "votes": 60916,
+    "line": "2 Jogu Ramanna MALE 60 GENERAL BHRS Car 60321 595 60916 32.29"
+   },
+   {
+    "party": "INC",
+    "votes": 47724,
+    "line": "MALE 40 GENERAL INC Hand 46763 961 47724 25.3"
+   },
+   {
+    "party": "IND",
+    "votes": 1946,
+    "line": "MALE 65 GENERAL IND Ring 1936 10 1946 1.03"
+   },
+   {
+    "party": "IND",
+    "votes": 1391,
+    "line": "5 Aslam MALE 36 GENERAL IND Camera 1390 1 1391 0.74"
+   },
+   {
+    "party": "IND",
+    "votes": 1173,
+    "line": "MALE 55 GENERAL IND Apple 1171 2 1173 0.62"
+   },
+   {
+    "party": "IND",
+    "votes": 1058,
+    "line": "7 Taksande Dharmapal MALE 37 SC IND Dolli 1057 1 1058 0.56"
+   },
+   {
+    "party": "IND",
+    "votes": 945,
+    "line": "8 Gedam Janardhan MALE 53 ST IND blowing 943 2 945 0.5"
+   },
+   {
+    "party": "IND",
+    "votes": 878,
+    "line": "9 Takbide Pandit Rao MALE 75 GENERAL IND Matchbox 878 0 878 0.47"
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 801,
+    "line": "10 Aggimalla Ganesh MALE 37 SC DHRMSMJP 791 10 801 0.42"
+   },
+   {
+    "party": "AODRP",
+    "votes": 769,
+    "line": "11 Bhupender MALE 26 GENERAL AODRP 761 8 769 0.41"
+   },
+   {
+    "party": "NOTA",
+    "votes": 592,
+    "line": "12 Nota NOTA NOTA 582 10 592 0.31"
+   },
+   {
+    "party": "IND",
+    "votes": 550,
+    "line": "MALE 47 GENERAL IND 549 1 550 0.29"
+   },
+   {
+    "party": "YGATLSIP",
+    "votes": 294,
+    "line": "14 Voter Car Suresh MALE 36 SC YGATLSIP Road roller 290 4 294 0.16"
+   },
+   {
+    "party": "PEP",
+    "votes": 240,
+    "line": "15 Kema Srinivas MALE 34 GENERAL PEP 234 6 240 0.13"
+   },
+   {
+    "party": "BMUP",
+    "votes": 231,
+    "line": "MALE 39 SC BMUP Cot 229 2 231 0.12"
+   },
+   {
+    "party": "RPI",
+    "votes": 231,
+    "line": "17 Kamle Bhagavan MALE 34 SC RPI Gas cylinder 225 6 231 0.12"
+   },
+   {
+    "party": "IND",
+    "votes": 175,
+    "line": "18 Naganna Galipelli MALE 33 SC IND Gas stove 174 1 175 0.09"
+   },
+   {
+    "party": "BCYP",
+    "votes": 166,
+    "line": "19 Gudepelly Gnanesh MALE 27 GENERAL BCYP Ganna kisan 162 4 166 0.09"
+   },
+   {
+    "party": "GGP",
+    "votes": 163,
+    "line": "MALE 38 ST GGP Saw 163 0 163 0.09"
+   },
+   {
+    "party": "IND",
+    "votes": 163,
+    "line": "21 Vagmare Abishek MALE 43 SC IND Mike 163 0 163 0.09"
+   },
+   {
+    "party": "IND",
+    "votes": 157,
+    "line": "22 Bedodkar Ganesh MALE 35 GENERAL IND Belt 154 3 157 0.08"
+   },
+   {
+    "party": "IND",
+    "votes": 150,
+    "line": "23 Subash Navate MALE 49 GENERAL IND T.V. Remote 149 1 150 0.08"
+   },
+   {
+    "party": "IND",
+    "votes": 123,
+    "line": "MALE 64 GENERAL IND Pot 122 1 123 0.07"
+   },
+   {
+    "party": "BALP",
+    "votes": 117,
+    "line": "MALE 35 GENERAL BALP Chess board 117 0 117 0.06"
+   },
+   {
+    "party": "IND",
+    "votes": 91,
+    "line": "MALE 25 GENERAL IND Bat 91 0 91 0.05"
+   }
+  ],
+  "general": 185883,
+  "postal": 2769,
+  "total": 188652,
+  "turnout": 78.42
+ },
+ "8": {
+  "no": 8,
+  "name": "Boath (ST)",
+  "electors": 208599,
+  "cands": [
+   {
+    "party": "BHRS",
+    "votes": 76792,
+    "line": "1 Anil Jadhav MALE 49 ST BHRS Car 76297 495 76792 44.13"
+   },
+   {
+    "party": "BJP",
+    "votes": 53992,
+    "line": "2 Soyam Bapurao MALE 54 ST BJP Lotus 53274 718 53992 31.03"
+   },
+   {
+    "party": "INC",
+    "votes": 32797,
+    "line": "3 Aade Gajender MALE 44 ST INC Hand 32426 371 32797 18.85"
+   },
+   {
+    "party": "NOTA",
+    "votes": 2565,
+    "line": "4 Nota NOTA NOTA 2556 9 2565 1.47"
+   },
+   {
+    "party": "BSP",
+    "votes": 2071,
+    "line": "5 Mesram Jangubapu MALE 34 ST BSP Elephant 2044 27 2071 1.19"
+   },
+   {
+    "party": "RaJPa",
+    "votes": 1391,
+    "line": "6 Uhikea Heeraji MALE 45 ST RaJPa Box 1388 3 1391 0.8"
+   },
+   {
+    "party": "IND",
+    "votes": 1235,
+    "line": "7 Todasam Dhanalaxmi FEMALE 40 ST IND Black board 1231 4 1235 0.71"
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 1017,
+    "line": "8 Uikke Umesh MALE 33 ST DHRMSMJP 1011 6 1017 0.58"
+   },
+   {
+    "party": "IND",
+    "votes": 878,
+    "line": "9 Jadhav Bhojya Naik MALE 51 ST IND 878 0 878 0.5"
+   },
+   {
+    "party": "BCYP",
+    "votes": 682,
+    "line": "10 Ade Sunil Kumar MALE 33 ST BCYP Ganna kisan 677 5 682 0.39"
+   },
+   {
+    "party": "GGP",
+    "votes": 598,
+    "line": "11 Badu Naitham MALE 42 ST GGP Saw 596 2 598 0.34"
+   }
+  ],
+  "general": 172378,
+  "postal": 1640,
+  "total": 174018,
+  "turnout": 83.42
+ },
+ "9": {
+  "no": 9,
+  "name": "Nirmal",
+  "electors": 253551,
+  "cands": [
+   {
+    "party": "BJP",
+    "votes": 106400,
+    "line": "MALE 54 GENERAL BJP Lotus 104685 1715 106400 54.03"
+   },
+   {
+    "party": "BHRS",
+    "votes": 55697,
+    "line": "MALE 74 GENERAL BHRS Car 55321 376 55697 28.28"
+   },
+   {
+    "party": "INC",
+    "votes": 28642,
+    "line": "3 K. Srihari Rao MALE 62 GENERAL INC Hand 28254 388 28642 14.54"
+   },
+   {
+    "party": "NOTA",
+    "votes": 1526,
+    "line": "4 Nota NOTA NOTA 1522 4 1526 0.77"
+   },
+   {
+    "party": "IND",
+    "votes": 1161,
+    "line": "5 Sudharshan MALE 47 ST IND Gas cylinder 1156 5 1161 0.59"
+   },
+   {
+    "party": "BSP",
+    "votes": 959,
+    "line": "MALE 48 SC BSP Elephant 945 14 959 0.49"
+   },
+   {
+    "party": "IND",
+    "votes": 836,
+    "line": "7 Mallesh Maddikunta MALE 39 ST IND Dolli 835 1 836 0.42"
+   },
+   {
+    "party": "AODRP",
+    "votes": 409,
+    "line": "MALE 46 GENERAL AODRP 408 1 409 0.21"
+   },
+   {
+    "party": "BMUP",
+    "votes": 335,
+    "line": "9 Gorre Linganna MALE 61 SC BMUP Cot 333 2 335 0.17"
+   },
+   {
+    "party": "IND",
+    "votes": 286,
+    "line": "10 Burka Rajender MALE 34 SC IND Bucket 280 6 286 0.15"
+   },
+   {
+    "party": "IND",
+    "votes": 239,
+    "line": "11 Devolla Raju MALE 30 GENERAL IND Football 236 3 239 0.12"
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 175,
+    "line": "12 Ravindhar Ramagiri MALE 37 SC DHRMSMJP 171 4 175 0.09"
+   },
+   {
+    "party": "AIFB",
+    "votes": 138,
+    "line": "MALE 40 GENERAL AIFB Lion 138 0 138 0.07"
+   },
+   {
+    "party": "IND",
+    "votes": 128,
+    "line": "MALE 57 GENERAL IND Pot 128 0 128 0.06"
+   }
+  ],
+  "general": 194412,
+  "postal": 2519,
+  "total": 196931,
+  "turnout": 77.67
+ },
+ "10": {
+  "no": 10,
+  "name": "Mudhole",
+  "electors": 249826,
+  "cands": [
+   {
+    "party": "BJP",
+    "votes": 98252,
+    "line": "1 Ram Rao Pawar MALE 69 GENERAL BJP Lotus 97501 751 98252 48.59"
+   },
+   {
+    "party": "BHRS",
+    "votes": 74253,
+    "line": "MALE 69 GENERAL BHRS Car 73918 335 74253 36.72"
+   },
+   {
+    "party": "INC",
+    "votes": 15588,
+    "line": "MALE 64 GENERAL INC Hand 15489 99 15588 7.71"
+   },
+   {
+    "party": "IND",
+    "votes": 4939,
+    "line": "4 Manmohan Jadhav MALE 31 GENERAL IND 4938 1 4939 2.44"
+   },
+   {
+    "party": "BSP",
+    "votes": 3292,
+    "line": "MALE 44 SC BSP Elephant 3257 35 3292 1.63"
+   },
+   {
+    "party": "NOTA",
+    "votes": 1906,
+    "line": "6 Nota NOTA NOTA 1903 3 1906 0.94"
+   },
+   {
+    "party": "IND",
+    "votes": 1442,
+    "line": "7 Sanju Hemle MALE 47 SC IND Road roller 1442 0 1442 0.71"
+   },
+   {
+    "party": "IND",
+    "votes": 560,
+    "line": "8 Potharaju Sudhakar MALE 37 GENERAL IND Baby walker 560 0 560 0.28"
+   },
+   {
+    "party": "IND",
+    "votes": 471,
+    "line": "9 Jadhav Datturam MALE 33 GENERAL IND Camera 470 1 471 0.23"
+   },
+   {
+    "party": "RPI",
+    "votes": 296,
+    "line": "10 Devidas Hasde MALE 46 SC RPI Gas cylinder 294 2 296 0.15"
+   },
+   {
+    "party": "DHRMSMJP",
+    "votes": 291,
+    "line": "11 Kasaram Raju MALE 30 SC DHRMSMJP 291 0 291 0.14"
+   },
+   {
+    "party": "IND",
+    "votes": 283,
+    "line": "12 Jadhav Devidas MALE 41 ST IND 283 0 283 0.14"
+   },
+   {
+    "party": "IND",
+    "votes": 252,
+    "line": "13 Elugudar Praveen MALE 30 GENERAL IND Soap dish 252 0 252 0.12"
+   },
+   {
+    "party": "AIFB",
+    "votes": 218,
+    "line": "MALE 52 GENERAL AIFB Lion 217 1 218 0.11"
+   },
+   {
+    "party": "IPBP",
+    "votes": 159,
+    "line": "15 Gorekar Vijay MALE 42 SC IPBP Trumpet 158 1 159 0.08"
+   }
+  ],
+  "general": 200973,
+  "postal": 1229,
+  "total": 202202,
+  "turnout": 80.94
+ }
+}

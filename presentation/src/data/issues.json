@@ -1,0 +1,1034 @@
+[
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Waghapur (569002), Adilabad tahsil",
+  "found": "Village GIS layer tags it 'BOATH (ST)'",
+  "fixed": "Adilabad",
+  "evidence": "Delimitation Order 2008 assigns the whole Adilabad tahsil to Adilabad; every other village of the tahsil in the same GIS layer is Adilabad."
+ },
+ {
+  "category": "AC assignment",
+  "severity": "high",
+  "where": "Gouri (569263), Kerameri tahsil",
+  "found": "Village GIS layer tags it 'ADILABAD (ST)'",
+  "fixed": "Asifabad (ST)",
+  "evidence": "Delimitation Order 2008 assigns the whole Kerameri tahsil to Asifabad (ST); every other village of the tahsil in the same GIS layer is Asifabad (ST)."
+ },
+ {
+  "category": "Mandal assignment",
+  "severity": "low",
+  "where": "Khanapoor (569015), 1,216 people",
+  "found": "Village GIS layer draws it inside Adilabad Urban mandal",
+  "fixed": "Adilabad Rural (unchanged)",
+  "evidence": "Census reorg workbook (G.O.Ms.No.221) and Analasys both place it in Adilabad Rural; kept there, polygon drawn where the GIS has it."
+ },
+ {
+  "category": "Mandal assignment",
+  "severity": "medium",
+  "where": "Teegalpahad (CT) (570612)",
+  "found": "Census reorg workbook puts it in Mancherial",
+  "fixed": "Naspur",
+  "evidence": "Official TGRAC village polygon for code 570612 lies in Naspur mandal (the map and the totals must agree)."
+ },
+ {
+  "category": "Mandal assignment",
+  "severity": "medium",
+  "where": "Naspur (CT) (570613)",
+  "found": "Census reorg workbook puts it in Mancherial",
+  "fixed": "Naspur",
+  "evidence": "Official TGRAC village polygon for code 570613 lies in Naspur mandal (the map and the totals must agree)."
+ },
+ {
+  "category": "Mandal assignment",
+  "severity": "medium",
+  "where": "Thallapalle (CT) (570614)",
+  "found": "Census reorg workbook puts it in Mancherial",
+  "fixed": "Naspur",
+  "evidence": "Official TGRAC village polygon for code 570614 lies in Naspur mandal (the map and the totals must agree)."
+ },
+ {
+  "category": "Mandal assignment",
+  "severity": "medium",
+  "where": "Singapur (CT) (570615)",
+  "found": "Census reorg workbook puts it in Mancherial",
+  "fixed": "Naspur",
+  "evidence": "Official TGRAC village polygon for code 570615 lies in Naspur mandal (the map and the totals must agree)."
+ },
+ {
+  "category": "Mandal assignment",
+  "severity": "low",
+  "where": "Bopparam (570364)",
+  "found": "Census reorg workbook puts it in Nirmal U",
+  "fixed": "Soan",
+  "evidence": "Official TGRAC village polygon for code 570364 lies in Soan mandal (the map and the totals must agree)."
+ },
+ {
+  "category": "Mandal assignment",
+  "severity": "low",
+  "where": "Lolam (570365)",
+  "found": "Census reorg workbook puts it in Nirmal U",
+  "fixed": "Soan",
+  "evidence": "Official TGRAC village polygon for code 570365 lies in Soan mandal (the map and the totals must agree)."
+ },
+ {
+  "category": "BC classification",
+  "severity": "high",
+  "where": "Sub-caste 'Tenugu / Mudhiraj'",
+  "found": "Grouped as 'unclassified' (6,938 roll records)",
+  "fixed": "BC-D",
+  "evidence": "Telangana BC list, G.O.Ms.No.3 dt 14.08.2014: BC-D 79 Mudiraj, Mutrasi, Tenugollu."
+ },
+ {
+  "category": "BC classification",
+  "severity": "high",
+  "where": "Sub-caste 'Gouds'",
+  "found": "Grouped as 'unclassified' (1,350 roll records)",
+  "fixed": "BC-B",
+  "evidence": "Telangana BC list, G.O.Ms.No.3 dt 14.08.2014: BC-B 46 Goud (incl. Gamalla, Goundla)."
+ },
+ {
+  "category": "BC classification",
+  "severity": "high",
+  "where": "Sub-caste 'Pusavarla'",
+  "found": "Grouped as 'unclassified' (83 roll records)",
+  "fixed": "BC-A",
+  "evidence": "Telangana BC list, G.O.Ms.No.3 dt 14.08.2014: BC-A 43 Poosala."
+ },
+ {
+  "category": "BC classification",
+  "severity": "high",
+  "where": "Sub-caste 'Arya Marata'",
+  "found": "Grouped as 'unclassified' (4 roll records)",
+  "fixed": "BC-B",
+  "evidence": "Telangana BC list, G.O.Ms.No.3 dt 14.08.2014: BC-B 64 Are Marathi, Maratha (Non-Brahmin)."
+ },
+ {
+  "category": "BC classification",
+  "severity": "high",
+  "where": "Sub-caste 'Bukka Ayyawar'",
+  "found": "Grouped as 'unclassified' (2 roll records)",
+  "fixed": "BC-A",
+  "evidence": "Telangana BC list, G.O.Ms.No.3 dt 14.08.2014: BC-A 38 Bukka Ayyavaru."
+ },
+ {
+  "category": "BC classification",
+  "severity": "high",
+  "where": "Sub-caste 'Kamsali/Vishwabrahmin / Vadrangi / Vadla / Kammari / Ausala'",
+  "found": "Grouped as 'unclassified' (3 roll records)",
+  "fixed": "BC-B",
+  "evidence": "Telangana BC list, G.O.Ms.No.3 dt 14.08.2014: BC-B 61 Viswabrahmin."
+ },
+ {
+  "category": "BC classification",
+  "severity": "high",
+  "where": "Sub-caste 'Kunapulla'",
+  "found": "Grouped as 'unclassified' (24 roll records)",
+  "fixed": "BC-A",
+  "evidence": "Telangana BC list, G.O.Ms.No.3 dt 14.08.2014: BC-A 34 Kunapuli."
+ },
+ {
+  "category": "BC classification",
+  "severity": "high",
+  "where": "Sub-caste 'Uppari'",
+  "found": "Grouped as 'unclassified' (1 roll records)",
+  "fixed": "BC-D",
+  "evidence": "Telangana BC list, G.O.Ms.No.3 dt 14.08.2014: BC-D 86 Uppara or Sagara."
+ },
+ {
+  "category": "Caste profile coverage",
+  "severity": "high",
+  "where": "Nirmal roll (8 mandals)",
+  "found": "Old dashboard used 114,970 roll records at village level (none for Nirmal town)",
+  "fixed": "213,005 of 219,752 records now tied to 116 Census villages; 6,747 records in hamlets with no confirmed parent village shown at mandal level only",
+  "evidence": "Master file Final Nirmal.xlsx, 219,763 rows, 11 duplicate EPIC IDs removed; roll village names matched to Census names (see roll-village-matching.csv)"
+ },
+ {
+  "category": "Caste roll",
+  "severity": "medium",
+  "where": "Master file Final Nirmal.xlsx",
+  "found": "11 voters appear twice (same EPIC ID)",
+  "fixed": "Counted once",
+  "evidence": "EPIC ID is unique per elector"
+ },
+ {
+  "category": "Muslim population",
+  "severity": "medium",
+  "where": "Dahegaon tahsil",
+  "found": "Workbook lists the whole tahsil (34,712) under Komaram Bheem only",
+  "fixed": "Used as one whole-tahsil unit",
+  "evidence": "Census 2011 splits it across districts; parts sum to 34,712. Exact only for areas holding the whole tahsil (e.g. Sirpur AC)."
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Sirpur — INC votes",
+  "found": "0",
+  "fixed": "8,427",
+  "evidence": "ECI Form-21 detailed results, AC 1 (INC candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Sirpur — Others votes",
+  "found": "62,564",
+  "fixed": "54,137",
+  "evidence": "ECI Form-21 detailed results, AC 1 (Others candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Sirpur",
+  "found": "284,212",
+  "fixed": "276,142",
+  "evidence": "Sum of Census 2011 villages of tahsils assigned to Sirpur by the Delimitation Order 2008 (179 villages)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Chennur (SC) — BJP votes",
+  "found": "0",
+  "fixed": "3,375",
+  "evidence": "ECI Form-21 detailed results, AC 2 (BJP candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Chennur (SC) — Others votes",
+  "found": "14,663",
+  "fixed": "11,288",
+  "evidence": "ECI Form-21 detailed results, AC 2 (Others candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Chennur (SC)",
+  "found": "239,862",
+  "fixed": "237,990",
+  "evidence": "Sum of Census 2011 villages of tahsils assigned to Chennur (SC) by the Delimitation Order 2008 (117 villages)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Bellampalle (SC) — BJP votes",
+  "found": "0",
+  "fixed": "3,812",
+  "evidence": "ECI Form-21 detailed results, AC 3 (BJP candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Bellampalle (SC) — Others votes",
+  "found": "14,307",
+  "fixed": "10,495",
+  "evidence": "ECI Form-21 detailed results, AC 3 (Others candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Bellampalle (SC)",
+  "found": "214,574",
+  "fixed": "215,614",
+  "evidence": "Sum of Census 2011 villages of tahsils assigned to Bellampalle (SC) by the Delimitation Order 2008 (156 villages)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Mancherial — BRS votes",
+  "found": "0",
+  "fixed": "37,989",
+  "evidence": "ECI Form-21 detailed results, AC 4 (BRS candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Mancherial — Others votes",
+  "found": "46,736",
+  "fixed": "8,747",
+  "evidence": "ECI Form-21 detailed results, AC 4 (Others candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Mancherial",
+  "found": "288,887",
+  "fixed": "295,643",
+  "evidence": "Sum of Census 2011 villages of tahsils assigned to Mancherial by the Delimitation Order 2008 (79 villages)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Asifabad (ST) — BJP votes",
+  "found": "0",
+  "fixed": "6,613",
+  "evidence": "ECI Form-21 detailed results, AC 5 (BJP candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Asifabad (ST) — Others votes",
+  "found": "41,372",
+  "fixed": "34,759",
+  "evidence": "ECI Form-21 detailed results, AC 5 (Others candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Asifabad (ST)",
+  "found": "289,205",
+  "fixed": "293,816",
+  "evidence": "Sum of Census 2011 villages of tahsils assigned to Asifabad (ST) by the Delimitation Order 2008 (313 villages)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Khanapur (ST) — BJP votes",
+  "found": "0",
+  "fixed": "52,398",
+  "evidence": "ECI Form-21 detailed results, AC 6 (BJP candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Khanapur (ST) — Others votes",
+  "found": "61,201",
+  "fixed": "8,803",
+  "evidence": "ECI Form-21 detailed results, AC 6 (Others candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Khanapur (ST)",
+  "found": "257,386",
+  "fixed": "278,541",
+  "evidence": "Sum of Census 2011 villages of tahsils assigned to Khanapur (ST) by the Delimitation Order 2008 (169 villages)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Adilabad — INC votes",
+  "found": "0",
+  "fixed": "47,724",
+  "evidence": "ECI Form-21 detailed results, AC 7 (INC candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Adilabad — Others votes",
+  "found": "60,128",
+  "fixed": "12,404",
+  "evidence": "ECI Form-21 detailed results, AC 7 (Others candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Adilabad",
+  "found": "287,052",
+  "fixed": "284,560",
+  "evidence": "Sum of Census 2011 villages of tahsils assigned to Adilabad by the Delimitation Order 2008 (145 villages)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Boath (ST) — INC votes",
+  "found": "0",
+  "fixed": "32,797",
+  "evidence": "ECI Form-21 detailed results, AC 8 (INC candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Boath (ST) — Others votes",
+  "found": "43,234",
+  "fixed": "10,437",
+  "evidence": "ECI Form-21 detailed results, AC 8 (Others candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Boath (ST)",
+  "found": "274,927",
+  "fixed": "264,202",
+  "evidence": "Sum of Census 2011 villages of tahsils assigned to Boath (ST) by the Delimitation Order 2008 (235 villages)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Nirmal — INC votes",
+  "found": "0",
+  "fixed": "28,642",
+  "evidence": "ECI Form-21 detailed results, AC 9 (INC candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Nirmal — Others votes",
+  "found": "34,834",
+  "fixed": "6,192",
+  "evidence": "ECI Form-21 detailed results, AC 9 (Others candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Nirmal",
+  "found": "290,720",
+  "fixed": "293,212",
+  "evidence": "Sum of Census 2011 villages of tahsils assigned to Nirmal by the Delimitation Order 2008 (152 villages)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Mudhole — INC votes",
+  "found": "0",
+  "fixed": "15,588",
+  "evidence": "ECI Form-21 detailed results, AC 10 (INC candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "ECI 2023 results",
+  "severity": "high",
+  "where": "Mudhole — Others votes",
+  "found": "29,697",
+  "fixed": "14,109",
+  "evidence": "ECI Form-21 detailed results, AC 10 (Others candidate total; old file kept only winner + runner-up and lumped the third party into Others)"
+ },
+ {
+  "category": "AC population",
+  "severity": "high",
+  "where": "Mudhole",
+  "found": "314,414",
+  "fixed": "301,519",
+  "evidence": "Sum of Census 2011 villages of tahsils assigned to Mudhole by the Delimitation Order 2008 (204 villages)"
+ },
+ {
+  "category": "Mandal population",
+  "severity": "medium",
+  "where": "Adilabad Rural",
+  "found": "Mandal GIS layer attribute TOT_P 37,704",
+  "fixed": "38,920",
+  "evidence": "Sum of Census 2011 PCA villages assigned to the mandal (GIS attribute appears to exclude or double-count towns)"
+ },
+ {
+  "category": "Mandal population",
+  "severity": "medium",
+  "where": "Adilabad Urban",
+  "found": "Mandal GIS layer attribute TOT_P 118,383",
+  "fixed": "117,167",
+  "evidence": "Sum of Census 2011 PCA villages assigned to the mandal (GIS attribute appears to exclude or double-count towns)"
+ },
+ {
+  "category": "Mandal population",
+  "severity": "medium",
+  "where": "Bellampalle",
+  "found": "Mandal GIS layer attribute TOT_P 82,780",
+  "fixed": "80,897",
+  "evidence": "Sum of Census 2011 PCA villages assigned to the mandal (GIS attribute appears to exclude or double-count towns)"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Bheempoor",
+  "found": "old ACs Boath (ST), Asifabad (ST)",
+  "fixed": "Boath (ST)",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Boath",
+  "found": "old ACs Boath (ST), Adilabad",
+  "fixed": "Boath (ST)",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Dandepalle",
+  "found": "old ACs Mancherial, Khanapur (ST), Chennur (SC), Bellampalle (SC)",
+  "fixed": "Mancherial",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Gudihathnur",
+  "found": "old ACs Boath (ST), Adilabad, Khanapur (ST)",
+  "fixed": "Boath (ST)",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Hajipur",
+  "found": "old ACs Mancherial, Bellampalle (SC)",
+  "fixed": "Mancherial",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Ichoda",
+  "found": "old ACs Boath (ST), Adilabad",
+  "fixed": "Boath (ST)",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Jaipur",
+  "found": "old ACs Chennur (SC), Bellampalle (SC)",
+  "fixed": "Chennur (SC)",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Kaddampeddur",
+  "found": "old ACs Khanapur (ST), Nirmal",
+  "fixed": "Khanapur (ST)",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Kannepalli",
+  "found": "old ACs Bellampalle (SC), Chennur (SC), Sirpur",
+  "fixed": "Bellampalle (SC), Sirpur",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal population",
+  "severity": "medium",
+  "where": "Kasipet",
+  "found": "Mandal GIS layer attribute TOT_P 30,866",
+  "fixed": "32,749",
+  "evidence": "Sum of Census 2011 PCA villages assigned to the mandal (GIS attribute appears to exclude or double-count towns)"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Khanapur",
+  "found": "old ACs Khanapur (ST), Mudhole",
+  "fixed": "Khanapur (ST)",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Kotapalle",
+  "found": "old ACs Chennur (SC), Bellampalle (SC)",
+  "fixed": "Chennur (SC)",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Laxmanchanda",
+  "found": "old ACs Nirmal, Mudhole",
+  "fixed": "Nirmal",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Lokeshwaram",
+  "found": "old ACs Mudhole, Khanapur (ST)",
+  "fixed": "Mudhole",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Mamda",
+  "found": "old ACs Nirmal, Khanapur (ST), Mudhole",
+  "fixed": "Nirmal",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal totals",
+  "severity": "high",
+  "where": "Mancherial",
+  "found": "old population 160,528",
+  "fixed": "86,911",
+  "evidence": "Sum of Census 2011 PCA village rows (tgrac mandal membership)"
+ },
+ {
+  "category": "Mandal totals",
+  "severity": "high",
+  "where": "Mancherial",
+  "found": "old sc 26,225",
+  "fixed": "10,121",
+  "evidence": "Sum of Census 2011 PCA village rows (tgrac mandal membership)"
+ },
+ {
+  "category": "Mandal totals",
+  "severity": "high",
+  "where": "Mancherial",
+  "found": "old st 3,682",
+  "fixed": "1,410",
+  "evidence": "Sum of Census 2011 PCA village rows (tgrac mandal membership)"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Mavala",
+  "found": "old ACs Adilabad, Boath (ST)",
+  "fixed": "Adilabad",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal totals",
+  "severity": "high",
+  "where": "Naspur",
+  "found": "old population 3,024",
+  "fixed": "76,641",
+  "evidence": "Sum of Census 2011 PCA village rows (tgrac mandal membership)"
+ },
+ {
+  "category": "Mandal totals",
+  "severity": "high",
+  "where": "Naspur",
+  "found": "old sc 726",
+  "fixed": "16,830",
+  "evidence": "Sum of Census 2011 PCA village rows (tgrac mandal membership)"
+ },
+ {
+  "category": "Mandal totals",
+  "severity": "high",
+  "where": "Naspur",
+  "found": "old st 23",
+  "fixed": "2,295",
+  "evidence": "Sum of Census 2011 PCA village rows (tgrac mandal membership)"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Nirmal Rural",
+  "found": "old ACs Nirmal, Mudhole, Khanapur (ST)",
+  "fixed": "Nirmal",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Rebbena",
+  "found": "old ACs Asifabad (ST), Sirpur",
+  "fixed": "Asifabad (ST)",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Tiryani",
+  "found": "old ACs Asifabad (ST), Sirpur",
+  "fixed": "Asifabad (ST)",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Utnur",
+  "found": "old ACs Khanapur (ST), Boath (ST), Adilabad",
+  "fixed": "Khanapur (ST)",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Mandal AC links",
+  "severity": "high",
+  "where": "Vemanpalle",
+  "found": "old ACs Bellampalle (SC), Khanapur (ST), Mancherial",
+  "fixed": "Bellampalle (SC)",
+  "evidence": "ACs of the villages in the mandal under the Delimitation Order 2008 tahsil rule"
+ },
+ {
+  "category": "Village identity",
+  "severity": "high",
+  "where": "65 village ids in the old dataset",
+  "found": "65 ids are shared by 136 different village rows (ids were polygon ids, not Census codes)",
+  "fixed": "Every village now keyed by its unique Census 2011 code (Bellampalle (M) split into 802900-A / -B)",
+  "evidence": "Census 2011 PCA location code; workspace de-duplication depends on a unique key"
+ },
+ {
+  "category": "Village AC",
+  "severity": "low",
+  "where": "Mallapur (Adilabad Rural, 0 people)",
+  "found": "Old dashboard: Khanapur (ST)",
+  "fixed": "Adilabad",
+  "evidence": "Adilabad tahsil belongs to Adilabad (Delimitation Order 2008); Census code 568977"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Gunjala (Bheempoor, 876 people)",
+  "found": "Old dashboard: Asifabad (ST)",
+  "fixed": "Boath (ST)",
+  "evidence": "Tamsi tahsil belongs to Boath (ST) (Delimitation Order 2008); Census code 568954"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Pippaladhari (Boath, 449 people)",
+  "found": "Old dashboard: Adilabad",
+  "fixed": "Boath (ST)",
+  "evidence": "Boath tahsil belongs to Boath (ST) (Delimitation Order 2008); Census code 569698"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Belluri (Gudihathnur, 291 people)",
+  "found": "Old dashboard: Adilabad",
+  "fixed": "Boath (ST)",
+  "evidence": "Gudihathnoor tahsil belongs to Boath (ST) (Delimitation Order 2008); Census code 569167"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Tejapur (Gudihathnur, 134 people)",
+  "found": "Old dashboard: Khanapur (ST)",
+  "fixed": "Boath (ST)",
+  "evidence": "Gudihathnoor tahsil belongs to Boath (ST) (Delimitation Order 2008); Census code 569168"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Boregaon (Ichoda, 1,504 people)",
+  "found": "Old dashboard: Adilabad",
+  "fixed": "Boath (ST)",
+  "evidence": "Ichoda tahsil belongs to Boath (ST) (Delimitation Order 2008); Census code 569601"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Waghapur (Mavala, 1,407 people)",
+  "found": "Old dashboard: Boath (ST)",
+  "fixed": "Adilabad",
+  "evidence": "Adilabad tahsil belongs to Adilabad (Delimitation Order 2008); Census code 569002"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Hasnapur (Utnur, 4,553 people)",
+  "found": "Old dashboard: Boath (ST)",
+  "fixed": "Khanapur (ST)",
+  "evidence": "Utnoor tahsil belongs to Khanapur (ST) (Delimitation Order 2008); Census code 569563"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Umri (Utnur, 1,655 people)",
+  "found": "Old dashboard: Adilabad",
+  "fixed": "Khanapur (ST)",
+  "evidence": "Utnoor tahsil belongs to Khanapur (ST) (Delimitation Order 2008); Census code 569565"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Sakhera (Utnur, 1,083 people)",
+  "found": "Old dashboard: Boath (ST)",
+  "fixed": "Khanapur (ST)",
+  "evidence": "Utnoor tahsil belongs to Khanapur (ST) (Delimitation Order 2008); Census code 569567"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Nagapur (Utnur, 3,594 people)",
+  "found": "Old dashboard: Boath (ST)",
+  "fixed": "Khanapur (ST)",
+  "evidence": "Utnoor tahsil belongs to Khanapur (ST) (Delimitation Order 2008); Census code 569579"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Gangapur (Utnur, 2,003 people)",
+  "found": "Old dashboard: Boath (ST)",
+  "fixed": "Khanapur (ST)",
+  "evidence": "Utnoor tahsil belongs to Khanapur (ST) (Delimitation Order 2008); Census code 569586"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Heerapur (Utnur, 212 people)",
+  "found": "Old dashboard: Boath (ST)",
+  "fixed": "Khanapur (ST)",
+  "evidence": "Utnoor tahsil belongs to Khanapur (ST) (Delimitation Order 2008); Census code 569588"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Ghanpur (Utnur, 1,127 people)",
+  "found": "Old dashboard: Boath (ST)",
+  "fixed": "Khanapur (ST)",
+  "evidence": "Utnoor tahsil belongs to Khanapur (ST) (Delimitation Order 2008); Census code 569591"
+ },
+ {
+  "category": "Village AC",
+  "severity": "low",
+  "where": "Dubbaguda (Dahegaon, 0 people)",
+  "found": "Old dashboard: Asifabad (ST)",
+  "fixed": "Sirpur",
+  "evidence": "Dahegaon tahsil belongs to Sirpur (Delimitation Order 2008); Census code 569881"
+ },
+ {
+  "category": "Village AC",
+  "severity": "low",
+  "where": "Arepalle (Kerameri, 0 people)",
+  "found": "Old dashboard: Sirpur",
+  "fixed": "Asifabad (ST)",
+  "evidence": "Kerameri tahsil belongs to Asifabad (ST) (Delimitation Order 2008); Census code 569265"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Rebbana (Rebbena, 5,088 people)",
+  "found": "Old dashboard: Sirpur",
+  "fixed": "Asifabad (ST)",
+  "evidence": "Rebbana tahsil belongs to Asifabad (ST) (Delimitation Order 2008); Census code 569787"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Kannepalle (Tiryani, 399 people)",
+  "found": "Old dashboard: Sirpur",
+  "fixed": "Asifabad (ST)",
+  "evidence": "Tiryani tahsil belongs to Asifabad (ST) (Delimitation Order 2008); Census code 569996"
+ },
+ {
+  "category": "Village AC",
+  "severity": "low",
+  "where": "Vellapalle (Bheemaram, 0 people)",
+  "found": "Old dashboard: Bellampalle (SC)",
+  "fixed": "Chennur (SC)",
+  "evidence": "Jaipur tahsil belongs to Chennur (SC) (Delimitation Order 2008); Census code 570620"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Bhimini (Bheemini, 2,436 people)",
+  "found": "Old dashboard: Sirpur",
+  "fixed": "Bellampalle (SC)",
+  "evidence": "Bhimini tahsil belongs to Bellampalle (SC) (Delimitation Order 2008); Census code 569818"
+ },
+ {
+  "category": "Village AC",
+  "severity": "low",
+  "where": "Pothepalle (Bheemini, 0 people)",
+  "found": "Old dashboard: Mancherial",
+  "fixed": "Bellampalle (SC)",
+  "evidence": "Bhimini tahsil belongs to Bellampalle (SC) (Delimitation Order 2008); Census code 569820"
+ },
+ {
+  "category": "Village AC",
+  "severity": "low",
+  "where": "Ramraopeta (Bheemini, 0 people)",
+  "found": "Old dashboard: Chennur (SC)",
+  "fixed": "Bellampalle (SC)",
+  "evidence": "Bhimini tahsil belongs to Bellampalle (SC) (Delimitation Order 2008); Census code 569830"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Lingapur (Dandepalle, 1,742 people)",
+  "found": "Old dashboard: Bellampalle (SC)",
+  "fixed": "Mancherial",
+  "evidence": "Dandepalle tahsil belongs to Mancherial (Delimitation Order 2008); Census code 570470"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Venkatapur (Dandepalle, 2,830 people)",
+  "found": "Old dashboard: Khanapur (ST)",
+  "fixed": "Mancherial",
+  "evidence": "Dandepalle tahsil belongs to Mancherial (Delimitation Order 2008); Census code 570477"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Chintapalle (Dandepalle, 1,983 people)",
+  "found": "Old dashboard: Chennur (SC)",
+  "fixed": "Mancherial",
+  "evidence": "Dandepalle tahsil belongs to Mancherial (Delimitation Order 2008); Census code 570478"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Kothapalle (Hajipur, 669 people)",
+  "found": "Old dashboard: Bellampalle (SC)",
+  "fixed": "Mancherial",
+  "evidence": "Mancherial tahsil belongs to Mancherial (Delimitation Order 2008); Census code 570610"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Pegadapalle (Jaipur, 1,359 people)",
+  "found": "Old dashboard: Bellampalle (SC)",
+  "fixed": "Chennur (SC)",
+  "evidence": "Jaipur tahsil belongs to Chennur (SC) (Delimitation Order 2008); Census code 570637"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Kannepalle (Kannepalli, 2,953 people)",
+  "found": "Old dashboard: Chennur (SC)",
+  "fixed": "Bellampalle (SC)",
+  "evidence": "Bhimini tahsil belongs to Bellampalle (SC) (Delimitation Order 2008); Census code 569842"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Nagepalle (Kannepalli, 147 people)",
+  "found": "Old dashboard: Sirpur",
+  "fixed": "Bellampalle (SC)",
+  "evidence": "Vemanpalle tahsil belongs to Bellampalle (SC) (Delimitation Order 2008); Census code 569886"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Rajaram (Kotapalle, 646 people)",
+  "found": "Old dashboard: Bellampalle (SC)",
+  "fixed": "Chennur (SC)",
+  "evidence": "Kotapalle tahsil belongs to Chennur (SC) (Delimitation Order 2008); Census code 570554"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Rampur (Kotapalle, 1,059 people)",
+  "found": "Old dashboard: Bellampalle (SC)",
+  "fixed": "Chennur (SC)",
+  "evidence": "Kotapalle tahsil belongs to Chennur (SC) (Delimitation Order 2008); Census code 570555"
+ },
+ {
+  "category": "Village AC",
+  "severity": "low",
+  "where": "Maddulapalle (Vemanpalle, 0 people)",
+  "found": "Old dashboard: Chennur (SC)",
+  "fixed": "Bellampalle (SC)",
+  "evidence": "Vemanpalle tahsil belongs to Bellampalle (SC) (Delimitation Order 2008); Census code 569889"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Nagaram (Vemanpalle, 468 people)",
+  "found": "Old dashboard: Mancherial",
+  "fixed": "Bellampalle (SC)",
+  "evidence": "Vemanpalle tahsil belongs to Bellampalle (SC) (Delimitation Order 2008); Census code 569891"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Bommena (Vemanpalle, 225 people)",
+  "found": "Old dashboard: Khanapur (ST)",
+  "fixed": "Bellampalle (SC)",
+  "evidence": "Vemanpalle tahsil belongs to Bellampalle (SC) (Delimitation Order 2008); Census code 569893"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Baddampalle (Vemanpalle, 286 people)",
+  "found": "Old dashboard: Khanapur (ST)",
+  "fixed": "Bellampalle (SC)",
+  "evidence": "Vemanpalle tahsil belongs to Bellampalle (SC) (Delimitation Order 2008); Census code 569895"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Mallapur (Dasturabad, 715 people)",
+  "found": "Old dashboard: Nirmal",
+  "fixed": "Khanapur (ST)",
+  "evidence": "Kaddam (Peddur) tahsil belongs to Khanapur (ST) (Delimitation Order 2008); Census code 570050"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Rampur (Kaddampeddur, 230 people)",
+  "found": "Old dashboard: Nirmal",
+  "fixed": "Khanapur (ST)",
+  "evidence": "Kaddam (Peddur) tahsil belongs to Khanapur (ST) (Delimitation Order 2008); Census code 570037"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Narsapur (Kaddampeddur, 1,102 people)",
+  "found": "Old dashboard: Nirmal",
+  "fixed": "Khanapur (ST)",
+  "evidence": "Kaddam (Peddur) tahsil belongs to Khanapur (ST) (Delimitation Order 2008); Census code 570058"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Thimmapur (CT) (Khanapur, 13,485 people)",
+  "found": "Old dashboard: Mudhole",
+  "fixed": "Khanapur (ST)",
+  "evidence": "Khanapur tahsil belongs to Khanapur (ST) (Delimitation Order 2008); Census code 570458"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Kankapur (Laxmanchanda, 1,505 people)",
+  "found": "Old dashboard: Mudhole",
+  "fixed": "Nirmal",
+  "evidence": "Laxmanchanda tahsil belongs to Nirmal (Delimitation Order 2008); Census code 570373"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Potpalle (B) (Laxmanchanda, 135 people)",
+  "found": "Old dashboard: Mudhole",
+  "fixed": "Nirmal",
+  "evidence": "Laxmanchanda tahsil belongs to Nirmal (Delimitation Order 2008); Census code 570388"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Rajura (Lokeshwaram, 3,064 people)",
+  "found": "Old dashboard: Khanapur (ST)",
+  "fixed": "Mudhole",
+  "evidence": "Lokeswaram tahsil belongs to Mudhole (Delimitation Order 2008); Census code 570282"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Lingapur (Mamda, 647 people)",
+  "found": "Old dashboard: Khanapur (ST)",
+  "fixed": "Nirmal",
+  "evidence": "Mamda tahsil belongs to Nirmal (Delimitation Order 2008); Census code 570404"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Venkatapur (Mamda, 254 people)",
+  "found": "Old dashboard: Mudhole",
+  "fixed": "Nirmal",
+  "evidence": "Mamda tahsil belongs to Nirmal (Delimitation Order 2008); Census code 570426"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Burugupalle (G) (Narsapur_G, 1,182 people)",
+  "found": "Old dashboard: Nirmal",
+  "fixed": "Mudhole",
+  "evidence": "Kuntala tahsil belongs to Mudhole (Delimitation Order 2008); Census code 570108"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Medpalle (Nirmal Rural, 1,418 people)",
+  "found": "Old dashboard: Khanapur (ST)",
+  "fixed": "Nirmal",
+  "evidence": "Nirmal tahsil belongs to Nirmal (Delimitation Order 2008); Census code 570338"
+ },
+ {
+  "category": "Village AC",
+  "severity": "high",
+  "where": "Venkatapur (R) (Nirmal Rural, 1,762 people)",
+  "found": "Old dashboard: Mudhole",
+  "fixed": "Nirmal",
+  "evidence": "Nirmal tahsil belongs to Nirmal (Delimitation Order 2008); Census code 570359"
+ },
+ {
+  "category": "Muslim population",
+  "severity": "high",
+  "where": "Region total",
+  "found": "181,309 (6.61%) — partial coverage presented as the region total",
+  "fixed": "275,970 (10.07%)",
+  "evidence": "Sum of all 52 tahsil rows for the four districts in muslim population state (1).xlsx"
+ }
+]
