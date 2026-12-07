@@ -68,7 +68,19 @@ export function ProbableConstituency({ units, aggregate, unitNoun }: ProbableCon
   const urbanPct = aggregate.urbanPct ?? 0
   const character =
     urbanPct >= 55 ? 'Urban-majority' : urbanPct >= 25 ? 'Mixed urban–rural' : 'Rural-majority'
-  const reserved = 'ST-reserved PC · 3 of 7 ACs ST'
+  const pcs = Array.from(
+    new Set(
+      acIds
+        .map((id) => data.constituencies.find((item) => item.id === id)?.parliamentConstituency)
+        .filter((value): value is string => Boolean(value)),
+    ),
+  )
+  const reserved =
+    pcs.length === 1
+      ? pcs[0] === 'Adilabad (ST)'
+        ? 'Adilabad (ST) PC · 3 of 7 ACs ST'
+        : 'Peddapalle (SC) PC · 2 of 3 ACs SC'
+      : 'Spans 2 PCs · Adilabad (ST) + Peddapalle (SC)'
   const nounPlural = unitNoun === 'mandal' ? 'mandals' : 'villages'
 
   return (
@@ -131,7 +143,7 @@ export function ProbableConstituency({ units, aggregate, unitNoun }: ProbableCon
         </div>
         <p className="mt-1 text-[10px] leading-4 text-ink-500">
           {formatNumber(aggregate.population)} people ·{' '}
-          {formatPct((aggregate.population / data.district.population) * 100, 1)} of Adilabad PC.{' '}
+          {formatPct((aggregate.population / data.district.population) * 100, 1)} of the 4-district region.{' '}
           {formatPct(aggregate.urbanPct, 1)} urban, {formatPct(aggregate.scPct, 1)} SC,{' '}
           {formatPct(aggregate.stPct, 1)} ST.
         </p>

@@ -53,6 +53,7 @@ export interface UrbanTown {
   town: string
   assemblyConstituency: string
   district: string
+  mandalId: string
   population: number
   sc: number
   scMale: number | null
@@ -179,6 +180,10 @@ export interface Constituency {
   turnoutPct2023: number
   election2023: Election2023Result
   electors2024: Electors2024
+  wholePopulation: number
+  portionOfAcPct: number
+  wholeElectors2024: Electors2024
+  electorsEstimated: boolean
   boothElectors: number | null
   boothCount: number
   boothMandalsCovered: number
@@ -248,6 +253,20 @@ export interface District {
   urbanTownCount: number
   districtCount: number
   districts: string[]
+  districtBreakdown?: Array<{
+    name: string
+    population: number
+    male: number
+    female: number
+    sc: number
+    st: number
+    urban: number
+    rural: number
+    mandalCount: number
+    acCount: number
+    acNames: string[]
+    urbanTownCount: number
+  }>
   electors2023: number
   votesPolled2023: number
   turnoutPct2023: number
@@ -261,6 +280,7 @@ export interface District {
   form20CrossDistrictRows: number
   form20OverlapRows: number
   bbox: [number, number, number, number]
+  electorsEstimated: boolean
 }
 
 export interface AuditCheck {
@@ -314,6 +334,7 @@ export interface DashboardData {
     baselineNote: string
     lokSabha: Array<{
       year: number
+      pc?: string
       winner: string
       party: string
       votes: number

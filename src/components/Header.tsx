@@ -19,15 +19,15 @@ export function Header({ onOpenAudit }: { onOpenAudit: () => void }) {
             <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[10px] font-bold uppercase tracking-[0.18em] text-white/45">
               <span>Telangana, India</span>
               <span className="h-1 w-1 rounded-full bg-gold-500/70" />
-              <span>Adilabad Parliamentary Constituency</span>
+              <span>Adilabad Region · 4 districts</span>
               <span className="h-1 w-1 rounded-full bg-gold-500/70" />
-              <span>ST-reserved</span>
+              <span>2 PCs · 10 Assembly segments</span>
             </div>
             <h1 className="mt-1 font-display text-[19px] font-extrabold leading-6 tracking-tight text-white sm:text-[22px] lg:text-[24px]">
-              Adilabad PC — Delimitation &amp; Electoral Baseline Dashboard
+              Adilabad Region — Delimitation &amp; Electoral Baseline Dashboard
             </h1>
             <p className="mt-1 max-w-3xl text-[11.5px] leading-4 text-white/55">
-              58 mandals · 7 Assembly Constituencies · 4 districts · 2011 Census baseline prepared for 2026
+              73 mandals · 10 Assembly segments · 4 districts · 2011 Census baseline prepared for 2026
               delimitation analysis
             </p>
           </div>

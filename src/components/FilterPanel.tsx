@@ -4,7 +4,7 @@ import { acColors, acShortName, layerLabels } from '../lib/data'
 import { formatNumber } from '../lib/format'
 import { Badge, CountBadge, SectionLabel, Switch } from './ui'
 
-export type SelectionMode = 'mandal' | 'village'
+export type SelectionMode = 'mandal' | 'village' | 'mixed'
 
 interface FilterPanelProps {
   constituencies: Constituency[]
@@ -16,6 +16,7 @@ interface FilterPanelProps {
   filteredVillages: Village[]
   selectedVillageIds: string[]
   selectionMode: SelectionMode
+  mixedList: 'mandal' | 'village'
   districtFilter: string
   acFilter: string
   mandalFilter: string
@@ -29,6 +30,7 @@ interface FilterPanelProps {
   onMandalFilter: (id: string) => void
   onSearch: (value: string) => void
   onSelectionMode: (mode: SelectionMode) => void
+  onMixedList: (list: 'mandal' | 'village') => void
   onToggleMandal: (id: string) => void
   onToggleVillage: (id: string) => void
   onSelectMany: (ids: string[]) => void
@@ -63,6 +65,7 @@ export function FilterPanel({
   filteredVillages,
   selectedVillageIds,
   selectionMode,
+  mixedList,
   districtFilter,
   acFilter,
   mandalFilter,
@@ -76,6 +79,7 @@ export function FilterPanel({
   onMandalFilter,
   onSearch,
   onSelectionMode,
+  onMixedList,
   onToggleMandal,
   onToggleVillage,
   onSelectMany,
@@ -91,6 +95,9 @@ export function FilterPanel({
   const selectClass =
     'w-full appearance-none rounded-lg border border-ink-200 bg-white py-1.5 pl-2.5 pr-7 text-[11.5px] font-medium text-ink-800 outline-none transition-colors hover:border-ink-300 focus:border-ink-500'
   const isVillageMode = selectionMode === 'village'
+  const isMixedMode = selectionMode === 'mixed'
+  const showVillageList = isVillageMode || (isMixedMode && mixedList === 'village')
+  const splitMandals = mandals.filter((mandal) => mandal.splitAcNames.length > 1)
   const allVisibleSelected =
     filteredMandals.length > 0 && filteredMandals.every((mandal) => selectedIds.includes(mandal.id))
   const selectableVillages = filteredVillages.filter(
@@ -99,7 +106,11 @@ export function FilterPanel({
   const allVisibleVillagesSelected =
     selectableVillages.length > 0 &&
     selectableVillages.every((village) => selectedVillageIds.includes(village.id))
-  const selectedCount = isVillageMode ? selectedVillageIds.length : selectedIds.length
+  const selectedCount = isMixedMode
+    ? selectedIds.length + selectedVillageIds.length
+    : isVillageMode
+      ? selectedVillageIds.length
+      : selectedIds.length
   // Keep the DOM light on low-end phones; search narrows the list and selection still uses the full filtered set.
   const renderedVillages = filteredVillages.slice(0, 300)
 
@@ -130,7 +141,7 @@ export function FilterPanel({
           <label className="block">
             <span className="mb-1 flex items-center justify-between text-[9.5px] font-bold uppercase tracking-[0.12em] text-ink-400">
               <span>1 · District</span>
-              <span className="font-medium normal-case tracking-normal text-ink-300">{districts.length} in PC</span>
+              <span className="font-medium normal-case tracking-normal text-ink-300">{districts.length} in region</span>
             </span>
             <select
               value={districtFilter}
@@ -138,7 +149,7 @@ export function FilterPanel({
               className={selectClass}
               aria-label="Filter by district"
             >
-              <option value="all">All districts</option>
+              <option value="all">All 4 districts</option>
               {districts.map((district) => (
                 <option key={district} value={district}>
                   {district}
@@ -205,7 +216,7 @@ export function FilterPanel({
                   segment or mandal to continue.
                 </>
               ) : (
-                <>Whole Adilabad PC. Drill down district → Assembly segment → mandal → village, or pick any level directly.</>
+                <>Adilabad Region — the four full successor districts. Drill down district → Assembly segment → mandal → village, or pick any level directly.</>
               )}
             </p>
           </div>
@@ -228,14 +239,14 @@ export function FilterPanel({
 
         <div className="border-b border-ink-100 px-4 py-3">
           <SectionLabel>Selection granularity</SectionLabel>
-          <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+          <div className="mt-1.5 grid grid-cols-3 gap-1.5">
             <button
               type="button"
               onClick={() => onSelectionMode('mandal')}
               className={
                 selectionMode === 'mandal'
-                  ? 'flex items-center justify-center gap-1.5 rounded-lg border border-ink-800 bg-ink-900 px-2 py-1.5 text-[10.5px] font-semibold text-white'
-                  : 'flex items-center justify-center gap-1.5 rounded-lg border border-ink-200 bg-white px-2 py-1.5 text-[10.5px] font-semibold text-ink-500 hover:bg-ink-50'
+                  ? 'flex items-center justify-center gap-1 rounded-lg border border-ink-800 bg-ink-900 px-1.5 py-1.5 text-[9.5px] font-semibold text-white'
+                  : 'flex items-center justify-center gap-1 rounded-lg border border-ink-200 bg-white px-1.5 py-1.5 text-[9.5px] font-semibold text-ink-500 hover:bg-ink-50'
               }
             >
               <MapPin className="h-3 w-3" />
@@ -246,19 +257,60 @@ export function FilterPanel({
               onClick={() => onSelectionMode('village')}
               className={
                 selectionMode === 'village'
-                  ? 'flex items-center justify-center gap-1.5 rounded-lg border border-ink-800 bg-ink-900 px-2 py-1.5 text-[10.5px] font-semibold text-white'
-                  : 'flex items-center justify-center gap-1.5 rounded-lg border border-ink-200 bg-white px-2 py-1.5 text-[10.5px] font-semibold text-ink-500 hover:bg-ink-50'
+                  ? 'flex items-center justify-center gap-1 rounded-lg border border-ink-800 bg-ink-900 px-1.5 py-1.5 text-[9.5px] font-semibold text-white'
+                  : 'flex items-center justify-center gap-1 rounded-lg border border-ink-200 bg-white px-1.5 py-1.5 text-[9.5px] font-semibold text-ink-500 hover:bg-ink-50'
               }
             >
               <Trees className="h-3 w-3" />
               Village
             </button>
+            <button
+              type="button"
+              onClick={() => onSelectionMode('mixed')}
+              className={
+                selectionMode === 'mixed'
+                  ? 'flex items-center justify-center gap-1 rounded-lg border border-ink-800 bg-ink-900 px-1.5 py-1.5 text-[9.5px] font-semibold text-white'
+                  : 'flex items-center justify-center gap-1 rounded-lg border border-ink-200 bg-white px-1.5 py-1.5 text-[9.5px] font-semibold text-ink-500 hover:bg-ink-50'
+              }
+            >
+              <MapPin className="h-2.5 w-2.5" />
+              <Trees className="h-2.5 w-2.5" />
+              Both
+            </button>
           </div>
           <p className="mt-1.5 text-[10px] leading-4 text-ink-400">
-            {isVillageMode
-              ? 'Click village polygons on the map or pick them below. Election results stay at parent-AC level.'
-              : 'Click mandals on the map or pick them below to build a combined sandbox.'}
+            {isMixedMode
+              ? 'Pick whole mandals in the mandal list, then switch to the village list (or tap villages on the map) to add extra villages from other mandals. Both stay in one sandbox, ready to move together.'
+              : isVillageMode
+                ? 'Click village polygons on the map or pick them below. Election results stay at parent-AC level.'
+                : 'Click mandals on the map or pick them below to build a combined sandbox.'}
           </p>
+          {isMixedMode ? (
+            <div className="mt-1.5 grid grid-cols-2 gap-1.5">
+              <button
+                type="button"
+                onClick={() => onMixedList('mandal')}
+                className={
+                  mixedList === 'mandal'
+                    ? 'rounded-md border border-ink-300 bg-white px-2 py-1 text-[9.5px] font-bold text-ink-800 shadow-sm'
+                    : 'rounded-md border border-ink-200 bg-ink-50 px-2 py-1 text-[9.5px] font-semibold text-ink-400 hover:bg-white'
+                }
+              >
+                Pick whole mandals ({selectedIds.length})
+              </button>
+              <button
+                type="button"
+                onClick={() => onMixedList('village')}
+                className={
+                  mixedList === 'village'
+                    ? 'rounded-md border border-ink-300 bg-white px-2 py-1 text-[9.5px] font-bold text-ink-800 shadow-sm'
+                    : 'rounded-md border border-ink-200 bg-ink-50 px-2 py-1 text-[9.5px] font-semibold text-ink-400 hover:bg-white'
+                }
+              >
+                Add villages ({selectedVillageIds.length})
+              </button>
+            </div>
+          ) : null}
         </div>
 
         <div className="border-b border-ink-100 px-4 py-3">
@@ -276,28 +328,30 @@ export function FilterPanel({
             ))}
           </div>
           <p className="mt-2 text-[10px] leading-4 text-ink-400">
-            Forest and river switches are shown disabled because no natural-boundary vector file was supplied. Three
-            mandals span two ACs and are coloured by their majority AC.
+            Forest and river switches are shown disabled because no natural-boundary vector file was supplied.{' '}
+            {splitMandals.length
+              ? `${splitMandals.map((mandal) => mandal.name).join(', ')} span two ACs and are coloured by their majority AC.`
+              : ''}
           </p>
         </div>
 
         <div className="flex min-h-0 flex-1 flex-col">
           <div className="flex items-center justify-between px-4 pt-3">
             <div className="flex items-center gap-2">
-              <SectionLabel>{isVillageMode ? 'Villages' : 'Mandals'}</SectionLabel>
-              <CountBadge>{isVillageMode ? filteredVillages.length : filteredMandals.length}</CountBadge>
+              <SectionLabel>{showVillageList ? 'Villages' : 'Mandals'}</SectionLabel>
+              <CountBadge>{showVillageList ? filteredVillages.length : filteredMandals.length}</CountBadge>
             </div>
             <div className="flex items-center gap-1">
               <button
                 type="button"
                 onClick={() =>
-                  isVillageMode
+                  showVillageList
                     ? onSelectManyVillages(selectableVillages.map((village) => village.id))
                     : onSelectMany(filteredMandals.map((mandal) => mandal.id))
                 }
                 className="rounded-md px-1.5 py-1 text-[10px] font-semibold text-ink-500 transition-colors hover:bg-ink-50 hover:text-ink-800"
               >
-                {isVillageMode
+                {showVillageList
                   ? allVisibleVillagesSelected
                     ? 'All selected'
                     : 'Select visible'
@@ -324,8 +378,8 @@ export function FilterPanel({
                 type="search"
                 value={search}
                 onChange={(event) => onSearch(event.target.value)}
-                placeholder={isVillageMode ? `Search ${villages.length} villages…` : `Search ${mandals.length} mandals…`}
-                aria-label={isVillageMode ? 'Search villages' : 'Search mandals'}
+                placeholder={showVillageList ? `Search ${villages.length} villages…` : `Search ${mandals.length} mandals…`}
+                aria-label={showVillageList ? 'Search villages' : 'Search mandals'}
                 className="w-full rounded-lg border border-ink-200 bg-ink-50/60 py-1.5 pl-8 pr-7 text-[11.5px] text-ink-800 outline-none transition-colors placeholder:text-ink-300 focus:border-ink-400 focus:bg-white"
               />
               {search ? (
@@ -342,7 +396,7 @@ export function FilterPanel({
           </div>
 
           <div className="max-h-[340px] min-h-0 flex-1 overflow-y-auto px-2 pb-2 [scrollbar-width:thin] xl:max-h-none">
-            {isVillageMode ? (
+            {showVillageList ? (
               filteredVillages.length === 0 ? (
                 <div className="mx-2 mt-2 rounded-xl border border-dashed border-ink-200 bg-ink-50/50 px-3 py-6 text-center">
                   <p className="text-[11.5px] font-semibold text-ink-500">No villages match this filter</p>
@@ -518,19 +572,23 @@ export function FilterPanel({
               onClick={onExport}
               className="flex w-full items-center justify-center gap-2 rounded-lg border border-ink-800 bg-ink-900 px-3 py-2 text-[11px] font-semibold text-white shadow-sm transition-colors hover:bg-ink-800 disabled:cursor-not-allowed disabled:opacity-40"
               disabled={
-                isVillageMode
+                showVillageList
                   ? selectedVillageIds.length === 0 && filteredVillages.length === 0
                   : selectedIds.length === 0 && filteredMandals.length === 0
               }
             >
               <Download className="h-3.5 w-3.5" />
-              {isVillageMode
-                ? selectedVillageIds.length > 0
-                  ? `Export ${selectedVillageIds.length} selected village${selectedVillageIds.length === 1 ? '' : 's'}`
-                  : `Export ${filteredVillages.length} filtered village${filteredVillages.length === 1 ? '' : 's'}`
-                : selectedIds.length > 0
-                  ? `Export ${selectedIds.length} selected mandal${selectedIds.length === 1 ? '' : 's'}`
-                  : `Export ${filteredMandals.length} filtered mandal${filteredMandals.length === 1 ? '' : 's'}`}
+              {isMixedMode
+                ? selectedIds.length > 0 || selectedVillageIds.length > 0
+                  ? `Export sandbox · ${selectedIds.length} mandal${selectedIds.length === 1 ? '' : 's'} + ${selectedVillageIds.length} village${selectedVillageIds.length === 1 ? '' : 's'}`
+                  : `Export ${filteredVillages.length} filtered villages`
+                : isVillageMode
+                  ? selectedVillageIds.length > 0
+                    ? `Export ${selectedVillageIds.length} selected village${selectedVillageIds.length === 1 ? '' : 's'}`
+                    : `Export ${filteredVillages.length} filtered village${filteredVillages.length === 1 ? '' : 's'}`
+                  : selectedIds.length > 0
+                    ? `Export ${selectedIds.length} selected mandal${selectedIds.length === 1 ? '' : 's'}`
+                    : `Export ${filteredMandals.length} filtered mandal${filteredMandals.length === 1 ? '' : 's'}`}
             </button>
             <div className="mt-2 flex items-center justify-between text-[10px] text-ink-400">
               <span>{selectedCount} selected on map</span>

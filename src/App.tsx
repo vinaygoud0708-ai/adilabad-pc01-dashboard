@@ -50,7 +50,7 @@ const mandalExportColumns: Array<CsvColumn<Mandal>> = [
   { key: 'booth_electors', label: 'Polling-station electors', value: (mandal) => mandal.boothElectors ?? '' },
   { key: 'booth_count', label: 'Polling stations', value: (mandal) => mandal.boothCount },
   { key: 'booth_coverage', label: 'Booth coverage', value: (mandal) => mandal.boothCoverage },
-  { key: 'population_share_pct', label: 'PC population share %', value: (mandal) => mandal.populationSharePct ?? '' },
+  { key: 'population_share_pct', label: 'District population share %', value: (mandal) => mandal.populationSharePct ?? '' },
 ]
 
 const villageExportColumns: Array<CsvColumn<Village>> = [
@@ -76,6 +76,7 @@ export default function App() {
   const [selectedIds, setSelectedIds] = useState<string[]>([])
   const [selectedVillageIds, setSelectedVillageIds] = useState<string[]>([])
   const [selectionMode, setSelectionMode] = useState<SelectionMode>('mandal')
+  const [mixedList, setMixedList] = useState<'mandal' | 'village'>('mandal')
   const [districtFilter, setDistrictFilter] = useState('all')
   const [acFilter, setAcFilter] = useState('all')
   const [mandalFilter, setMandalFilter] = useState('all')
@@ -98,6 +99,19 @@ export default function App() {
     () => data.villages.filter((village) => selectedVillageIds.includes(village.id)),
     [selectedVillageIds],
   )
+
+  // Combined mandal + village sandbox: whole selected mandals plus any extra
+  // villages picked from other mandals, de-duplicated.
+  const sandboxVillages = useMemo(() => {
+    const mandalIds = new Set(selectedMandals.map((mandal) => mandal.id))
+    const byId = new Map<string, Village>()
+    for (const village of data.villages) {
+      if (selectedVillageIds.includes(village.id) || mandalIds.has(village.mandalId)) {
+        byId.set(village.id, village)
+      }
+    }
+    return Array.from(byId.values())
+  }, [selectedMandals, selectedVillageIds])
 
   const acFilterObject = acFilter === 'all' ? null : (acById.get(acFilter) ?? null)
   const mandalFilterObject = mandalFilter === 'all' ? null : (mandalById.get(mandalFilter) ?? null)
@@ -131,20 +145,24 @@ export default function App() {
     [districtFilter, acFilter, mandalFilter],
   )
 
-  const scope: InspectorScope = selectedVillages.length
-    ? { kind: 'villageSelection', villages: selectedVillages }
-    : selectedMandals.length
-      ? { kind: 'selection', mandals: selectedMandals }
-      : mandalFilterObject
-        ? { kind: 'mandal', mandal: mandalFilterObject }
-        : acFilterObject
-          ? { kind: 'ac', ac: acFilterObject }
-          : districtFilter !== 'all'
-            ? { kind: 'area', district: districtFilter, mandals: scopeMandals }
-            : { kind: 'district' }
+  const scope: InspectorScope =
+    selectedMandals.length && selectedVillageIds.length
+      ? { kind: 'combined', mandals: selectedMandals, villages: sandboxVillages }
+      : selectedVillages.length
+        ? { kind: 'villageSelection', villages: selectedVillages }
+        : selectedMandals.length
+          ? { kind: 'selection', mandals: selectedMandals }
+          : mandalFilterObject
+            ? { kind: 'mandal', mandal: mandalFilterObject }
+            : acFilterObject
+              ? { kind: 'ac', ac: acFilterObject }
+              : districtFilter !== 'all'
+                ? { kind: 'area', district: districtFilter, mandals: scopeMandals }
+                : { kind: 'district' }
 
   const aggregate = useMemo(() => {
-    if (selectedVillages.length) return aggregateVillages(selectedVillages)
+    if (scope.kind === 'combined') return aggregateVillages(sandboxVillages, allocations)
+    if (selectedVillages.length) return aggregateVillages(selectedVillages, allocations)
     if (selectedMandals.length) {
       if (scenarioActive) {
         const totals = selectedMandals
@@ -177,12 +195,19 @@ export default function App() {
     if (scope.kind === 'ac') return aggregateConstituency(scope.ac)
     if (scope.kind === 'area') return aggregateMandals(scope.mandals)
     return aggregateDistrict(data.district)
-  }, [selectedVillages, selectedMandals, scope, scenario, scenarioActive])
+  }, [selectedVillages, selectedMandals, sandboxVillages, scope, scenario, scenarioActive, allocations])
 
   const kpiScope = useMemo(() => {
     const scenarioTag = scenarioActive
       ? ` · reallocation: ${scenario.movedVillageCount} village${scenario.movedVillageCount === 1 ? '' : 's'} moved`
       : ''
+    if (selectedMandals.length && selectedVillageIds.length) {
+      return {
+        label: `${selectedMandals.length} mandal${selectedMandals.length === 1 ? '' : 's'} + ${sandboxVillages.length} village${sandboxVillages.length === 1 ? '' : 's'}`,
+        kind: 'selection' as const,
+        detail: `Combined sandbox · whole mandals plus extra villages · 2011 Census${scenarioTag}`,
+      }
+    }
     if (selectedVillages.length) {
       return {
         label: `${selectedVillages.length} village${selectedVillages.length === 1 ? '' : 's'} selected`,
@@ -219,11 +244,19 @@ export default function App() {
       }
     }
     return {
-      label: 'Adilabad PC',
+      label: 'Adilabad Region · 4 districts',
       kind: 'district' as const,
-      detail: `58 mandals · 7 ACs · 4 districts · 2011 Census baseline${scenarioTag}`,
+      detail: `73 mandals · 10 ACs · 4 districts · 2011 Census baseline${scenarioTag}`,
     }
-  }, [selectedVillages, selectedMandals, scope, scenarioActive, scenario.movedVillageCount])
+  }, [
+    selectedVillages,
+    selectedMandals,
+    selectedVillageIds,
+    sandboxVillages,
+    scope,
+    scenarioActive,
+    scenario.movedVillageCount,
+  ])
 
   const filteredMandals = useMemo(() => {
     const query = search.trim().toLowerCase()
@@ -267,7 +300,11 @@ export default function App() {
     setMandalFilter('all')
     setSelectedIds([])
     setSelectedVillageIds([])
-    setFocus({ kind: id === 'all' ? 'district' : 'districtArea', id: id === 'all' ? undefined : id, nonce: Date.now() })
+    setFocus({
+      kind: id === 'all' ? 'district' : 'districtArea',
+      id: id === 'all' ? undefined : id,
+      nonce: Date.now(),
+    })
   }
 
   function applyAcFilter(id: string) {
@@ -313,6 +350,13 @@ export default function App() {
       return
     }
     if (acFilter !== 'all' && mandal.acId !== acFilter) {
+      if (selectionMode === 'mixed') {
+        setAcFilter('all')
+        setMandalFilter('all')
+        if (districtFilter !== 'all' && mandal.district !== districtFilter) setDistrictFilter('all')
+        setSelectedIds((current) => [...current, id])
+        return
+      }
       // Keep the AC filter, visible list and map selection in sync.
       setAcFilter(mandal.acId)
       setMandalFilter('all')
@@ -341,6 +385,13 @@ export default function App() {
       return
     }
     if (acFilter !== 'all' && village.acId !== acFilter) {
+      if (selectionMode === 'mixed') {
+        setAcFilter('all')
+        setMandalFilter('all')
+        if (districtFilter !== 'all' && village.district !== districtFilter) setDistrictFilter('all')
+        setSelectedVillageIds((current) => [...current, id])
+        return
+      }
       setAcFilter(village.acId)
       setMandalFilter('all')
       if (districtFilter !== 'all' && village.district !== districtFilter) setDistrictFilter('all')
@@ -390,11 +441,11 @@ export default function App() {
   }
 
   function applyReallocation(targetAcId: string, targetMandalId: string) {
-    if (!selectedVillageIds.length) return
+    if (!sandboxVillages.length) return
     setAllocations((current) => {
       const next: AllocationMap = { ...current }
-      for (const id of selectedVillageIds) {
-        next[id] = { acId: targetAcId, mandalId: targetMandalId }
+      for (const village of sandboxVillages) {
+        next[village.id] = { acId: targetAcId, mandalId: targetMandalId }
       }
       return next
     })
@@ -451,6 +502,18 @@ export default function App() {
   }
 
   function handleExportSelection() {
+    if (selectionMode === 'mixed') {
+      if (selectedIds.length || selectedVillageIds.length) {
+        exportVillageRows(sandboxVillages, 'combined-sandbox')
+      } else {
+        exportVillageRows(filteredVillages, 'filtered-villages')
+      }
+      return
+    }
+    if (selectedMandals.length && selectedVillageIds.length) {
+      exportVillageRows(sandboxVillages, 'combined-sandbox')
+      return
+    }
     if (selectionMode === 'village') {
       if (selectedVillages.length) {
         exportVillageRows(selectedVillages, 'selected-villages')
@@ -476,8 +539,10 @@ export default function App() {
         <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ink-400" />
         <p className="text-[10.5px] leading-4 text-ink-400">
           <span className="font-semibold text-ink-600">Baseline disclosure:</span> all demographic figures are 2011 Census
-          baseline values used for 2026 delimitation analysis — not 2026 projections. Electors, votes and turnout are official
-          ECI 2023 Assembly totals. Any reallocation sandbox is a live what-if — it never rewrites the source data.
+          baseline values used for 2026 delimitation analysis — not 2026 projections. Scope is the undivided-Adilabad
+          region: the four full successor districts and all ten ACs inside them. Every AC lies wholly inside the region, so
+          ECI 2023 and SSR-2025 electors and votes are official whole-AC totals, not apportioned estimates. Any reallocation
+          sandbox is a live what-if — it never rewrites the source data.
         </p>
       </div>
 
@@ -493,6 +558,7 @@ export default function App() {
             filteredVillages={filteredVillages}
             selectedVillageIds={selectedVillageIds}
             selectionMode={selectionMode}
+            mixedList={mixedList}
             districtFilter={districtFilter}
             acFilter={acFilter}
             mandalFilter={mandalFilter}
@@ -506,6 +572,7 @@ export default function App() {
             onMandalFilter={applyMandalFilter}
             onSearch={setSearch}
             onSelectionMode={changeSelectionMode}
+            onMixedList={setMixedList}
             onToggleMandal={toggleMandal}
             onToggleVillage={toggleVillage}
             onSelectMany={selectMany}
@@ -527,7 +594,7 @@ export default function App() {
                 <h2 className="text-[12px] font-bold uppercase tracking-[0.12em] text-ink-700">Spatial view</h2>
                 <Badge tone="outline">
                   <Database className="h-3 w-3" />
-                  WGS84 · 58 mandals · {data.villages.length} villages
+                  WGS84 · {data.mandals.length} mandals · {data.villages.length} villages
                 </Badge>
                 {scenarioActive ? (
                   <Badge tone="gold">
@@ -537,14 +604,22 @@ export default function App() {
                 ) : null}
               </div>
               <div className="flex items-center gap-1.5">
-                {(selectionMode === 'village' ? selectedVillageIds.length : selectedIds.length) > 0 ? (
+                {(selectionMode === 'village'
+                  ? selectedVillageIds.length
+                  : selectionMode === 'mixed'
+                    ? selectedIds.length + selectedVillageIds.length
+                    : selectedIds.length) > 0 ? (
                   <button
                     type="button"
                     onClick={clearSelection}
                     className="inline-flex items-center gap-1 rounded-md border border-gold-500/30 bg-gold-500/10 px-2 py-1 text-[10px] font-semibold text-[#7c5a12] hover:bg-gold-500/20"
                   >
                     <Sparkles className="h-3 w-3" />
-                    {selectionMode === 'village' ? selectedVillageIds.length : selectedIds.length} selected
+                    {selectionMode === 'village'
+                      ? `${selectedVillageIds.length} selected`
+                      : selectionMode === 'mixed'
+                        ? `${selectedIds.length} mandals + ${selectedVillageIds.length} villages`
+                        : `${selectedIds.length} selected`}
                     <X className="h-3 w-3" />
                   </button>
                 ) : (
@@ -561,6 +636,7 @@ export default function App() {
                 selectedVillageIds={selectedVillageIds}
                 allocations={allocations}
                 selectionMode={selectionMode}
+                pickMode={selectionMode === 'mixed' ? mixedList : selectionMode}
                 districtFilter={districtFilter}
                 acFilter={acFilter}
                 mandalFilter={mandalFilter}
@@ -582,7 +658,7 @@ export default function App() {
             scenario={scenario}
             scenarioActive={scenarioActive}
             allocations={allocations}
-            selectedVillages={selectedVillages}
+            selectedVillages={sandboxVillages}
             onApplyReallocation={applyReallocation}
             onResetScenario={resetScenario}
             onExportScenario={exportScenarioRows}
@@ -609,9 +685,10 @@ export default function App() {
       <footer className="border-t border-ink-200/70 bg-white">
         <div className="mx-auto flex max-w-[1800px] flex-col gap-1.5 px-4 py-4 text-[10px] leading-4 text-ink-400 sm:flex-row sm:items-center sm:justify-between sm:px-6">
           <p>
-            <span className="font-semibold text-ink-600">Sources:</span> Census of India 2011 (Adilabad mandal &amp; village totals), ECI Detailed Results 2023, CEO Telangana SSR-2025
-            roll summary, TS 2025 mandal and district shapefiles, TGRAC Assembly boundaries. Basemaps: CARTO and Esri World
-            Imagery — no API keys.
+            <span className="font-semibold text-ink-600">Sources:</span> Census of India 2011 (undivided-Adilabad village,
+            mandal and urban-town totals), ECI Detailed Results 2023, CEO Telangana SSR-2025 roll summary, TGRAC 4-district
+            village/mandal/district layers and Datameet Assembly boundaries. Basemaps: CARTO and Esri World Imagery — no API
+            keys.
           </p>
           <p className="shrink-0">
             Generated {new Date(data.meta.generatedAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' })}{' '}

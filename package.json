@@ -3,7 +3,7 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "Adilabad Parliamentary Constituency delimitation and electoral baseline dashboard",
+  "description": "Adilabad Region delimitation and electoral baseline dashboard for the four undivided-Adilabad districts",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",

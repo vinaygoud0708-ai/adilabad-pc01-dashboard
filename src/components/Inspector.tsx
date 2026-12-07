@@ -16,6 +16,7 @@ export type InspectorScope =
   | { kind: 'ac'; ac: Constituency }
   | { kind: 'selection'; mandals: Mandal[] }
   | { kind: 'villageSelection'; villages: Village[] }
+  | { kind: 'combined'; mandals: Mandal[]; villages: Village[] }
 
 interface InspectorProps {
   scope: InspectorScope
@@ -86,6 +87,7 @@ export function Inspector({
   const isMandalScope = scope.kind === 'mandal'
   const isAc = scope.kind === 'ac'
   const isVillageSelection = scope.kind === 'villageSelection'
+  const isCombined = scope.kind === 'combined'
   const selection =
     scope.kind === 'selection'
       ? scope.mandals
@@ -93,8 +95,11 @@ export function Inspector({
         ? scope.mandals
         : scope.kind === 'mandal'
           ? [scope.mandal]
-          : []
-  const villageSelection = scope.kind === 'villageSelection' ? scope.villages : []
+          : scope.kind === 'combined'
+            ? scope.mandals
+            : []
+  const villageSelection =
+    scope.kind === 'villageSelection' ? scope.villages : scope.kind === 'combined' ? scope.villages : []
   const singleMandal = selection.length === 1 ? selection[0] : null
   const singleVillage = villageSelection.length === 1 ? villageSelection[0] : null
   const ac = isAc
@@ -106,57 +111,61 @@ export function Inspector({
         : null
 
   const title = isDistrict
-    ? 'Adilabad PC'
+    ? 'Adilabad Region · 4 districts'
     : isArea
       ? scope.district
       : isMandalScope
         ? scope.mandal.name
         : isAc
           ? scope.ac.name
-          : isVillageSelection
-            ? singleVillage
-              ? singleVillage.name
-              : `${villageSelection.length} villages selected`
-            : singleMandal
-              ? singleMandal.name
-              : `${selection.length} mandals selected`
+          : isCombined
+            ? `${selection.length} mandal${selection.length === 1 ? '' : 's'} + ${villageSelection.length} village${villageSelection.length === 1 ? '' : 's'}`
+            : isVillageSelection
+              ? singleVillage
+                ? singleVillage.name
+                : `${villageSelection.length} villages selected`
+              : singleMandal
+                ? singleMandal.name
+                : `${selection.length} mandals selected`
   const eyebrow = isDistrict
-    ? 'Parliamentary constituency'
+    ? 'Region profile'
     : isArea
       ? 'District scope'
       : isMandalScope
         ? 'Mandal profile'
         : isAc
           ? 'Assembly Constituency'
-          : isVillageSelection
-            ? singleVillage
-              ? 'Village profile'
-              : 'Multi-village sandbox'
-            : singleMandal
-              ? 'Mandal profile'
-              : 'Multi-mandal sandbox'
+          : isCombined
+            ? 'Combined sandbox'
+            : isVillageSelection
+              ? singleVillage
+                ? 'Village profile'
+                : 'Multi-village sandbox'
+              : singleMandal
+                ? 'Mandal profile'
+                : 'Multi-mandal sandbox'
   const scopeBadge = isDistrict
-    ? 'PC'
+    ? 'Region'
     : isArea
       ? 'District'
       : isMandalScope
         ? 'Mandal'
         : isAc
           ? 'AC'
-          : isVillageSelection
-            ? singleVillage
-              ? 'Village'
-              : 'Villages'
-            : singleMandal
-              ? 'Mandal'
-              : 'Combined'
+          : isCombined
+            ? 'Combined'
+            : isVillageSelection
+              ? singleVillage
+                ? 'Village'
+                : 'Villages'
+              : singleMandal
+                ? 'Mandal'
+                : 'Combined'
 
-  const townMandal: Record<string, string> = {
-    'Adilabad(u)': 'adilabad-urban',
-    Nirmal: 'nirmal',
-    Bhainsa: 'bhainsa',
-    Kothapet: 'kagaznagar',
-  }
+  const townMandalIds = new Set([
+    ...selection.map((mandal) => mandal.id),
+    ...villageSelection.map((village) => village.mandalId),
+  ])
 
   const activeTowns = isDistrict
     ? data.urbanTowns
@@ -164,18 +173,18 @@ export function Inspector({
       ? data.urbanTowns.filter((town) => town.assemblyConstituency === scope.ac.name)
       : isVillageSelection
         ? []
-        : data.urbanTowns.filter((town) => selection.some((mandal) => mandal.id === townMandal[town.town]))
+        : data.urbanTowns.filter((town) => townMandalIds.has(town.mandalId))
 
   const scopeAcIds = Array.from(
     new Set(
-      isVillageSelection
+      isVillageSelection || isCombined
         ? villageSelection.map((village) => village.acId)
         : selection.map((mandal) => mandal.acId),
     ),
   )
   const splitMandals = Array.from(
     new Set(
-      (isVillageSelection
+      (isVillageSelection || isCombined
         ? villageSelection
             .map((village) => mandalById.get(village.mandalId))
             .filter((mandal): mandal is Mandal => Boolean(mandal))
@@ -185,8 +194,6 @@ export function Inspector({
         .map((mandal) => `${mandal.name} (${mandal.splitAcNames.join(' / ')})`),
     ),
   )
-  const lokSabha2024 = data.meta.lokSabha.find((result) => result.year === 2024)
-  const lokSabha2019 = data.meta.lokSabha.find((result) => result.year === 2019)
   const roll = isDistrict ? data.district.electors2024 : isAc ? scope.ac.electors2024 : null
 
   return (
@@ -252,7 +259,7 @@ export function Inspector({
                 <span className="text-ink-300">·</span>
                 <span>4 districts</span>
                 <span className="text-ink-300">·</span>
-                <span>7 ACs</span>
+                <span>10 ACs · 73 mandals</span>
               </>
             ) : isAc ? (
               <>
@@ -261,19 +268,19 @@ export function Inspector({
                   {acShortName(scope.ac.id)} AC
                 </span>
                 <span className="text-ink-300">·</span>
-                <span>{scope.ac.districts.join(' + ')}</span>
+                <span>{scope.ac.parliamentConstituency} PC</span>
                 <span className="text-ink-300">·</span>
                 <span>{scope.ac.mandalCount} mandals</span>
               </>
             ) : isArea ? (
               <>
-                <span>Adilabad PC</span>
+                <span>{scope.district}</span>
                 <span className="text-ink-300">·</span>
                 <span>{scope.mandals.length} mandals</span>
                 <span className="text-ink-300">·</span>
                 <span>{new Set(scope.mandals.map((mandal) => mandal.acId)).size} ACs</span>
               </>
-            ) : isVillageSelection ? (
+            ) : isVillageSelection || isCombined ? (
               <>
                 <span>{singleVillage ? singleVillage.mandalName : `${new Set(villageSelection.map((village) => village.mandalId)).size} mandals`}</span>
                 <span className="text-ink-300">·</span>
@@ -284,6 +291,12 @@ export function Inspector({
                 </span>
                 <span className="text-ink-300">·</span>
                 <span>{singleVillage ? singleVillage.district : '2011 Census'}</span>
+                {isCombined ? (
+                  <>
+                    <span className="text-ink-300">·</span>
+                    <span>{selection.length} whole mandals</span>
+                  </>
+                ) : null}
               </>
             ) : (
               <>
@@ -334,12 +347,17 @@ export function Inspector({
                   </button>
                 </span>
               ))}
+              {isCombined ? (
+                <span className="inline-flex items-center rounded-md border border-sky-200 bg-sky-50 px-1.5 py-0.5 text-[10px] font-semibold text-sky-800">
+                  + {villageSelection.length} village{villageSelection.length === 1 ? '' : 's'} in sandbox
+                </span>
+              ) : null}
             </div>
           ) : null}
         </div>
 
         <div className="space-y-4 px-4 py-3">
-          {isVillageSelection || scenarioActive ? (
+          {scope.kind === 'selection' || isVillageSelection || isCombined || scenarioActive ? (
             <ReallocationPanel
               selectedVillages={selectedVillages}
               allocations={allocations}
@@ -356,6 +374,8 @@ export function Inspector({
             <ProbableConstituency units={selection} aggregate={aggregate} unitNoun="mandal" />
           ) : scope.kind === 'villageSelection' ? (
             <ProbableConstituency units={villageSelection} aggregate={aggregate} unitNoun="village" />
+          ) : scope.kind === 'combined' ? (
+            <ProbableConstituency units={villageSelection} aggregate={aggregate} unitNoun="village" />
           ) : null}
 
           <div className="grid grid-cols-2 gap-2">
@@ -365,18 +385,22 @@ export function Inspector({
             <Stat label="ST population" value={formatNumber(aggregate.st)} sub={formatPct(aggregate.stPct)} />
             <Stat label="SC + ST" value={formatNumber(aggregate.scSt)} sub={formatPct(aggregate.scStPct)} />
             <Stat
-              label={isVillageSelection ? 'Villages' : 'Mandals'}
-              value={formatNumber(isVillageSelection ? aggregate.villageCount : aggregate.mandalCount)}
+              label={isVillageSelection || isCombined ? 'Villages' : 'Mandals'}
+              value={formatNumber(
+                isVillageSelection || isCombined ? aggregate.villageCount : aggregate.mandalCount,
+              )}
               sub={
                 isVillageSelection
                   ? `${aggregate.mandalCount} parent mandals`
-                  : isDistrict
-                    ? '58 mandals · 7 ACs · 4 districts'
-                    : isArea
-                      ? `${scope.mandals.length} mandals · ${new Set(scope.mandals.map((mandal) => mandal.acId)).size} ACs`
-                      : isMandalScope
-                        ? `${scope.mandal.acName} AC · ${scope.mandal.district}`
-                        : 'in current scope'
+                  : isCombined
+                    ? `${selection.length} whole mandals + extras`
+                    : isDistrict
+                      ? '73 mandals · 10 ACs · 4 districts'
+                      : isArea
+                        ? `${scope.mandals.length} mandals · ${new Set(scope.mandals.map((mandal) => mandal.acId)).size} ACs`
+                        : isMandalScope
+                          ? `${scope.mandal.acName} AC · ${scope.mandal.district}`
+                          : 'in current scope'
               }
             />
           </div>
@@ -460,7 +484,7 @@ export function Inspector({
             ) : isAc ? (
               <div className="mt-1.5 grid grid-cols-2 gap-2">
                 <div>
-                  <p className="text-[9.5px] uppercase tracking-wide text-ink-400">Deviation from PC average</p>
+                  <p className="text-[9.5px] uppercase tracking-wide text-ink-400">Deviation from region average</p>
                   <p className="text-[13px] font-semibold tabular-nums text-ink-800">
                     {scope.ac.deviationFromAveragePct > 0 ? '+' : ''}
                     {formatPct(scope.ac.deviationFromAveragePct, 1)}
@@ -471,14 +495,14 @@ export function Inspector({
                   <p className="text-[13px] font-semibold tabular-nums text-ink-800">{scope.ac.seatEquivalent.toFixed(3)}</p>
                 </div>
                 <div className="col-span-2 text-[10px] leading-4 text-ink-400">
-                  {formatPct(scope.ac.populationSharePct, 1)} of PC population · {scope.ac.mandalCount} mandals ·{' '}
+                  {formatPct(scope.ac.populationSharePct, 1)} of region population · {scope.ac.mandalCount} mandals ·{' '}
                   {scope.ac.districts.join(' + ')}
                 </div>
               </div>
             ) : (
               <div className="mt-1.5 grid grid-cols-2 gap-2">
                 <div>
-                  <p className="text-[9.5px] uppercase tracking-wide text-ink-400">PC population share</p>
+                  <p className="text-[9.5px] uppercase tracking-wide text-ink-400">Region population share</p>
                   <p className="text-[13px] font-semibold tabular-nums text-ink-800">
                     {formatPct(pctOf(aggregate.population, data.district.population), 2)}
                   </p>
@@ -486,7 +510,7 @@ export function Inspector({
                 <div>
                   <p className="text-[9.5px] uppercase tracking-wide text-ink-400">ACs represented</p>
                   <p className="text-[13px] font-semibold tabular-nums text-ink-800">
-                    {new Set(selection.map((mandal) => mandal.acId)).size}
+                    {new Set(scopeAcIds).size}
                   </p>
                 </div>
               </div>
@@ -498,7 +522,7 @@ export function Inspector({
               <SectionLabel>Electoral roll</SectionLabel>
               <Users className="h-3.5 w-3.5 text-ink-300" />
             </div>
-            {scenarioActive || isArea || isMandalScope || scope.kind === 'selection' || isVillageSelection ? (
+            {scenarioActive || isArea || isMandalScope || scope.kind === 'selection' || isVillageSelection || isCombined ? (
               <>
                 <div className="mt-1.5 grid grid-cols-3 gap-1.5">
                   <div>
@@ -711,26 +735,39 @@ export function Inspector({
             )}
           </div>
 
-          {isDistrict && lokSabha2024 ? (
+          {isDistrict ? (
             <div>
-              <SectionLabel>Lok Sabha result · {lokSabha2024.year}</SectionLabel>
-              <div className="mt-1 rounded-lg border border-ink-100 px-2.5 py-2">
-                <div className="flex items-center justify-between gap-2">
-                  <div>
-                    <p className="text-[11px] font-semibold text-ink-800">{lokSabha2024.winner}</p>
-                    <p className="text-[9.5px] text-ink-400">Adilabad (ST) · {formatNumber(lokSabha2024.votes)} votes</p>
-                  </div>
-                  <PartyBadge party={lokSabha2024.party} />
-                </div>
-                <p className="mt-1.5 border-t border-ink-100 pt-1.5 text-[10px] text-ink-500">
-                  Runner-up: {lokSabha2024.runnerUp} ({lokSabha2024.runnerUpParty}) ·{' '}
-                  {formatNumber(lokSabha2024.margin)} margin
+              <SectionLabel>Lok Sabha results · both PCs</SectionLabel>
+              <div className="mt-1 space-y-2">
+                {['Adilabad (ST)', 'Peddapalle (SC)'].map((pc) => {
+                  const latest = data.meta.lokSabha.find((result) => result.pc === pc && result.year === 2024)
+                  const previous = data.meta.lokSabha.find((result) => result.pc === pc && result.year === 2019)
+                  if (!latest) return null
+                  return (
+                    <div key={pc} className="rounded-lg border border-ink-100 px-2.5 py-2">
+                      <p className="text-[9px] font-bold uppercase tracking-wide text-ink-400">{pc} · 2024</p>
+                      <div className="mt-1 flex items-center justify-between gap-2">
+                        <div>
+                          <p className="text-[11px] font-semibold text-ink-800">{latest.winner}</p>
+                          <p className="text-[9.5px] text-ink-400">{formatNumber(latest.votes)} votes</p>
+                        </div>
+                        <PartyBadge party={latest.party} />
+                      </div>
+                      <p className="mt-1.5 border-t border-ink-100 pt-1.5 text-[10px] text-ink-500">
+                        Runner-up: {latest.runnerUp} ({latest.runnerUpParty}) · {formatNumber(latest.margin)} margin
+                      </p>
+                      {previous ? (
+                        <p className="mt-1 text-[9.5px] text-ink-400">
+                          2019: {previous.winner} ({previous.party}) · {formatNumber(previous.margin)} margin
+                        </p>
+                      ) : null}
+                    </div>
+                  )
+                })}
+                <p className="text-[9.5px] leading-4 text-ink-400">
+                  The region spans two Parliamentary Constituencies. Seven ACs belong to Adilabad (ST) and Chennur,
+                  Bellampalle and Mancherial belong to Peddapalle (SC).
                 </p>
-                {lokSabha2019 ? (
-                  <p className="mt-1 text-[9.5px] text-ink-400">
-                    2019: {lokSabha2019.winner} ({lokSabha2019.party}) · {formatNumber(lokSabha2019.margin)} margin
-                  </p>
-                ) : null}
               </div>
             </div>
           ) : null}

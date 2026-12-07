@@ -26,12 +26,14 @@ import type { AllocationMap } from '../lib/electorate'
 import { clamp, formatNumber, formatPct, pctOf } from '../lib/format'
 
 export type MapSelectionMode = 'mandal' | 'village'
+export type MapSandboxMode = MapSelectionMode | 'mixed'
 
 interface MapViewProps {
   selectedIds: string[]
   selectedVillageIds: string[]
   allocations: AllocationMap
-  selectionMode: MapSelectionMode
+  selectionMode: MapSandboxMode
+  pickMode: MapSelectionMode
   districtFilter: string
   acFilter: string
   mandalFilter: string
@@ -134,6 +136,7 @@ export function MapView({
   selectedVillageIds,
   allocations,
   selectionMode,
+  pickMode,
   districtFilter,
   acFilter,
   mandalFilter,
@@ -152,7 +155,7 @@ export function MapView({
   const [hovered, setHovered] = useState<HoverState | null>(null)
   const toggleRef = useRef(onToggleMandal)
   const toggleVillageRef = useRef(onToggleVillage)
-  const modeRef = useRef(selectionMode)
+  const modeRef = useRef<MapSelectionMode>(pickMode)
   const layersRef = useRef(layers)
   const applyLabelsRef = useRef<() => void>(() => {})
   const wasFullscreenRef = useRef(false)
@@ -163,7 +166,7 @@ export function MapView({
 
   toggleRef.current = onToggleMandal
   toggleVillageRef.current = onToggleVillage
-  modeRef.current = selectionMode
+  modeRef.current = pickMode
   layersRef.current = layers
   const fullscreenToggleRef = useRef(onToggleFullscreen)
   fullscreenToggleRef.current = onToggleFullscreen
@@ -188,7 +191,7 @@ export function MapView({
       container: containerRef.current,
       style: BASE_STYLE,
       bounds: districtBounds as [number, number, number, number],
-      fitBoundsOptions: { padding: 36, maxZoom: 8.9 },
+      fitBoundsOptions: { padding: 36, maxZoom: 9.2 },
       attributionControl: false,
       minZoom: 5,
       maxZoom: 16,
@@ -330,14 +333,14 @@ export function MapView({
         id: 'mandals-outline',
         type: 'line',
         source: 'mandals',
-        paint: { 'line-color': '#1e293b', 'line-width': 1.5, 'line-opacity': 0.8 },
+        paint: { 'line-color': '#0f172a', 'line-width': 2.4, 'line-opacity': 0.92 },
       })
       addLayer({
         id: 'mandals-selected-outline',
         type: 'line',
         source: 'mandals',
         filter: ['==', ['get', 'id'], '__none__'],
-        paint: { 'line-color': '#b45309', 'line-width': 2.6 },
+        paint: { 'line-color': '#b45309', 'line-width': 3.6 },
       })
       addLayer({
         id: 'ac-borders',
@@ -560,7 +563,8 @@ export function MapView({
   useEffect(() => {
     const map = mapRef.current
     if (!map || !ready) return
-    const baseOpacity = selectionMode === 'village' ? 0.2 : 0.06
+    const villageEmphasis = selectionMode !== 'mandal'
+    const baseOpacity = villageEmphasis ? 0.2 : 0.06
     const villageMatch =
       mandalFilter !== 'all'
         ? ['==', ['get', 'mandalId'], mandalFilter]
@@ -573,8 +577,8 @@ export function MapView({
       ? ['case', villageMatch, baseOpacity, 0.015]
       : baseOpacity
     map.setPaintProperty('villages-fill', 'fill-opacity', opacity)
-    map.setPaintProperty('villages-outline', 'line-opacity', selectionMode === 'village' ? 0.8 : 0.45)
-    map.setPaintProperty('villages-outline', 'line-width', selectionMode === 'village' ? 0.9 : 0.55)
+    map.setPaintProperty('villages-outline', 'line-opacity', villageEmphasis ? 0.8 : 0.45)
+    map.setPaintProperty('villages-outline', 'line-width', villageEmphasis ? 0.9 : 0.55)
   }, [selectionMode, districtFilter, acFilter, mandalFilter, ready])
 
   // Entering full screen frames the current selection.
@@ -582,14 +586,14 @@ export function MapView({
     const map = mapRef.current
     if (!map || !ready) return
     if (fullscreen && !wasFullscreenRef.current) {
-      const boxes: Bounds[] =
-        selectionMode === 'village'
-          ? selectedVillageIds
-              .map((id) => villageById.get(id)?.bbox)
-              .filter((box): box is Bounds => Boolean(box))
-          : selectedIds
-              .map((id) => mandalById.get(id)?.bbox)
-              .filter((box): box is Bounds => Boolean(box))
+      const boxes: Bounds[] = [
+        ...selectedIds
+          .map((id) => mandalById.get(id)?.bbox)
+          .filter((box): box is Bounds => Boolean(box)),
+        ...selectedVillageIds
+          .map((id) => villageById.get(id)?.bbox)
+          .filter((box): box is Bounds => Boolean(box)),
+      ]
       if (boxes.length) {
         map.fitBounds(unionBounds(boxes), {
           padding: { top: 80, right: 60, bottom: 70, left: 60 },
@@ -635,7 +639,7 @@ export function MapView({
               ? 9.8
               : focus.kind === 'districtArea'
                 ? 9.4
-                : 8.7,
+                : 9.2,
       duration: 850,
     })
   }, [focus, ready])
@@ -647,15 +651,19 @@ export function MapView({
   const hoveredTargetMandal = hoveredAllocation ? mandalById.get(hoveredAllocation.mandalId) : undefined
 
   const scopeKicker =
-    selectionMode === 'village'
-      ? 'Village view'
-      : mandalFilter !== 'all'
-        ? 'Mandal view'
-        : acFilter !== 'all'
-          ? 'AC view'
-          : districtFilter !== 'all'
-            ? 'District view'
-            : 'PC view'
+    selectionMode === 'mixed'
+      ? pickMode === 'village'
+        ? 'Mixed · village pick'
+        : 'Mixed · mandal pick'
+      : selectionMode === 'village'
+        ? 'Village view'
+        : mandalFilter !== 'all'
+          ? 'Mandal view'
+          : acFilter !== 'all'
+            ? 'AC view'
+            : districtFilter !== 'all'
+              ? 'District view'
+              : 'Region view'
   const scopeName =
     mandalFilter !== 'all'
       ? (mandalById.get(mandalFilter)?.name ?? 'Mandal')
@@ -663,7 +671,7 @@ export function MapView({
         ? acShortName(acFilter)
         : districtFilter !== 'all'
           ? districtFilter
-          : 'Adilabad PC'
+          : 'Adilabad Region · 4 districts'
   const scopeDetail =
     mandalFilter !== 'all'
       ? `${mandalById.get(mandalFilter)?.acName ?? ''} · ${mandalById.get(mandalFilter)?.district ?? ''}`
@@ -672,8 +680,8 @@ export function MapView({
         : districtFilter !== 'all'
           ? `${data.mandals.filter((mandal) => mandal.district === districtFilter).length} mandals · district scope`
           : selectionMode === 'village'
-            ? `${data.villages.length} villages · 7 ACs · 4 districts`
-            : '58 mandals · 7 ACs · 4 districts'
+            ? `${data.villages.length} villages · ${data.constituencies.length} ACs`
+            : `${data.mandals.length} mandals · ${data.constituencies.length} ACs · ${data.district.districts.length} districts`
   const width = containerRef.current?.clientWidth ?? 900
   const height = containerRef.current?.clientHeight ?? 600
   const cardLeft = hovered ? clamp(hovered.x + 16, 8, Math.max(8, width - 282)) : 0
@@ -682,14 +690,14 @@ export function MapView({
   function fitSelection() {
     const map = mapRef.current
     if (!map) return
-    const boxes: Bounds[] =
-      selectionMode === 'village'
-        ? selectedVillageIds
-            .map((id) => villageById.get(id)?.bbox)
-            .filter((box): box is Bounds => Boolean(box))
-        : selectedIds
-            .map((id) => mandalById.get(id)?.bbox)
-            .filter((box): box is Bounds => Boolean(box))
+    const boxes: Bounds[] = [
+      ...selectedIds
+        .map((id) => mandalById.get(id)?.bbox)
+        .filter((box): box is Bounds => Boolean(box)),
+      ...selectedVillageIds
+        .map((id) => villageById.get(id)?.bbox)
+        .filter((box): box is Bounds => Boolean(box)),
+    ]
     if (!boxes.length) return
     map.fitBounds(unionBounds(boxes), {
       padding: { top: 80, right: 60, bottom: 70, left: 60 },
@@ -710,7 +718,7 @@ export function MapView({
         ref={containerRef}
         className="absolute inset-0"
         role="region"
-        aria-label="Interactive map of Adilabad Parliamentary Constituency, showing 58 mandals grouped into seven Assembly Constituencies across four districts"
+        aria-label="Interactive map of the Adilabad region, showing 73 mandals across four districts grouped into ten Assembly Constituencies"
       />
 
       {/* District / map title overlay */}
@@ -764,7 +772,7 @@ export function MapView({
             if (map) {
               map.fitBounds(districtBounds, {
                 padding: { top: 80, right: 60, bottom: 70, left: 60 },
-                maxZoom: 8.7,
+                maxZoom: 9.2,
                 duration: 800,
               })
             }
@@ -772,7 +780,7 @@ export function MapView({
           className="inline-flex items-center gap-1.5 rounded-lg border border-ink-200/80 bg-white/95 px-2.5 py-1.5 text-[10.5px] font-semibold text-ink-600 shadow-card backdrop-blur transition-colors hover:bg-white"
         >
           <Crosshair className="h-3.5 w-3.5" />
-          Fit PC
+          Fit district
         </button>
         {selectedIds.length > 0 || selectedVillageIds.length > 0 ? (
           <button
@@ -781,7 +789,7 @@ export function MapView({
             className="inline-flex items-center gap-1.5 rounded-lg border border-gold-500/40 bg-gold-500/10 px-2.5 py-1.5 text-[10.5px] font-semibold text-[#7c5a12] shadow-card backdrop-blur transition-colors hover:bg-gold-500/20"
           >
             <Crosshair className="h-3.5 w-3.5" />
-            Fit selection ({selectionMode === 'village' ? selectedVillageIds.length : selectedIds.length})
+            Fit selection ({selectedIds.length + selectedVillageIds.length})
           </button>
         ) : null}
         <button
@@ -836,7 +844,7 @@ export function MapView({
       </div>
 
       <div className="pointer-events-none absolute bottom-3 left-1/2 z-10 hidden -translate-x-1/2 rounded-full border border-white/70 bg-white/85 px-3 py-1 text-[9.5px] font-medium text-ink-500 shadow-sm backdrop-blur sm:block">
-        Hover to inspect · Click a {selectionMode === 'village' ? 'village' : 'mandal'} to add or remove it from the sandbox
+        Hover to inspect · Click a {pickMode === 'village' ? 'village' : 'mandal'} to add or remove it from the sandbox
       </div>
 
       {!ready ? (

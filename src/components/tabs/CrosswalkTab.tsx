@@ -39,6 +39,9 @@ export function CrosswalkTab({ acFilter, districtFilter, onAcFilter }: Crosswalk
 
   const splitCount = data.mandals.filter((mandal) => mandal.splitAcNames.length > 0).length
   const currentCount = data.mandals.length - splitCount
+  const splitNames = data.mandals
+    .filter((mandal) => mandal.splitAcNames.length > 0)
+    .map((mandal) => `${mandal.name} (${mandal.splitAcNames.join(' / ')})`)
 
   const columns: Array<CsvColumn<Mandal>> = [
     { key: 'assembly_constituency', label: 'Assembly Constituency', value: (mandal) => mandal.acName },
@@ -75,9 +78,9 @@ export function CrosswalkTab({ acFilter, districtFilter, onAcFilter }: Crosswalk
             Assembly Constituency → mandal crosswalk
           </h3>
           <p className="mt-0.5 max-w-2xl text-[11px] leading-4 text-ink-400">
-            All 58 current (2025) mandals are retained across the seven ACs. Three mandals — Mavala, Sirikonda and
-            Narsapur_G — carry village rows in two ACs. Village rows keep their own AC; the mandal fill uses the majority AC
-            and is flagged, never forced into a single silent bucket.
+            All {data.mandals.length} current (2025) mandals are retained across the {data.constituencies.length} ACs.{' '}
+            {splitCount} mandal{splitCount === 1 ? '' : 's'} carry village rows in two ACs. Village rows keep their own AC;
+            the mandal fill uses the majority AC and is flagged, never forced into a single silent bucket.
           </p>
         </div>
         <button
@@ -265,9 +268,8 @@ export function CrosswalkTab({ acFilter, districtFilter, onAcFilter }: Crosswalk
           village/town rows assigned to each current mandal.
         </InfoNote>
         <InfoNote tone="amber">
-          <strong className="font-semibold">Split mandals.</strong> Mavala (Adilabad / Boath), Sirikonda (Boath / Khanapur)
-          and Narsapur_G (Nirmal / Mudhole) have village rows in two ACs. Their polygon colour follows the majority AC and
-          no synthetic split population is created.
+          <strong className="font-semibold">Split mandals.</strong> {splitNames.join(', ')} have village rows in two ACs.
+          Their polygon colour follows the majority AC and no synthetic split population is created.
         </InfoNote>
       </div>
     </div>

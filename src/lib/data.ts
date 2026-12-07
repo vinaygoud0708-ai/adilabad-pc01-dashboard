@@ -33,6 +33,9 @@ export const acColors: Record<string, string> = {
   'boath-st': '#be123c',
   nirmal: '#0891b2',
   mudhole: '#4d7c0f',
+  'bellampalle-sc': '#a21caf',
+  'chennur-sc': '#c2410c',
+  mancherial: '#4f46e5',
 }
 
 export const acTints: Record<string, string> = {
@@ -43,6 +46,9 @@ export const acTints: Record<string, string> = {
   'boath-st': '#fda4af',
   nirmal: '#a5f3fc',
   mudhole: '#bef264',
+  'bellampalle-sc': '#f0abfc',
+  'chennur-sc': '#fdba74',
+  mancherial: '#a5b4fc',
 }
 
 export const acShortNames: Record<string, string> = Object.fromEntries(
@@ -109,7 +115,7 @@ export const layerLabels: Array<{
   { key: 'mandals', label: 'Mandal fills & borders' },
   { key: 'villages', label: 'Village boundaries' },
   { key: 'acBorders', label: 'Assembly Constituency borders' },
-  { key: 'districtBoundary', label: 'PC outer boundary' },
+  { key: 'districtBoundary', label: 'District outer boundary' },
   { key: 'labels', label: 'Map labels' },
   {
     key: 'forests',

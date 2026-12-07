@@ -80,7 +80,9 @@ export function KpiStrip({
               ? `Not published at ${unavailableLevel} level`
               : scenarioActive
                 ? 'Scenario total · proportional allocation'
-                : '2023 Assembly · official ECI total'
+                : aggregate.electorsEstimated
+                  ? 'Sub-AC scope · estimated from AC totals'
+                  : '2023 Assembly · official ECI total'
           }
           icon={<Vote className="h-4 w-4" />}
           accent="violet"
@@ -95,7 +97,7 @@ export function KpiStrip({
             ) : (
               <>
                 <span className="font-semibold text-ink-500">{formatPct(aggregate.turnoutPct)}</span> turnout ·{' '}
-                {scenarioActive ? 'scenario' : '2023'}
+                {scenarioActive ? 'scenario' : aggregate.votesPolledEstimated ? 'estimated' : '2023'}
               </>
             )
           }
