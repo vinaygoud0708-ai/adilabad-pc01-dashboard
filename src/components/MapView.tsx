@@ -333,7 +333,7 @@ export function MapView({
         id: 'mandals-outline',
         type: 'line',
         source: 'mandals',
-        paint: { 'line-color': '#0f172a', 'line-width': 2.4, 'line-opacity': 0.92 },
+        paint: { 'line-color': '#0f172a', 'line-width': 2.6, 'line-opacity': 0.95 },
       })
       addLayer({
         id: 'mandals-selected-outline',

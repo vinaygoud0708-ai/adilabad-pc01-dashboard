@@ -8,8 +8,7 @@
     "dev": "vite --host 0.0.0.0",
     "build": "tsc -b && vite build",
     "preview": "vite preview --host 0.0.0.0",
-    "data": "python3 scripts/build-data.py",
-    "data:check": "python3 scripts/build-data.py --check-only"
+    "data": "python3 scripts/build-region.py"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.2.5",
