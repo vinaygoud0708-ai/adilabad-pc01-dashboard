@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
-import { Download, Search, Vote, X } from 'lucide-react'
-import type { Constituency } from '../../types'
+import { Download, MapPin, Search, Vote, X } from 'lucide-react'
+import type { Booth, BoothMandalMatch, Constituency } from '../../types'
 import type { CsvColumn } from '../../lib/csv'
 import { downloadCsv } from '../../lib/csv'
 import { acColors, acShortName, data } from '../../lib/data'
@@ -55,8 +55,8 @@ export function BoothTab({ acFilter }: BoothTabProps) {
             Electoral roll &amp; 2023 Assembly results
           </h3>
           <p className="mt-0.5 max-w-2xl text-[11px] leading-4 text-ink-400">
-            AC-level SSR-2025 elector summaries and official ECI 2023 Assembly results. No booth-level polling-station list
-            was supplied, so this tab does not invent station rows or booth vote counts.
+            AC-level SSR-2025 elector summaries and official ECI 2023 Assembly results, followed by the polling-station list
+            (part number, name and location) for the seven ACs it covers. No booth-level electors or votes are invented.
           </p>
         </div>
         <button
@@ -121,7 +121,7 @@ export function BoothTab({ acFilter }: BoothTabProps) {
         </Badge>
         <Badge tone="blue">
           <Vote className="h-3 w-3" />
-          AC-level only
+          AC-level totals
         </Badge>
       </div>
 
@@ -224,11 +224,185 @@ export function BoothTab({ acFilter }: BoothTabProps) {
           single turnout.
         </InfoNote>
         <InfoNote tone="amber">
-          <strong className="font-semibold">Booth list not supplied.</strong> Only AC-level summaries are available. No
-          polling-station names, part numbers or booth-level votes are inferred. Winner and runner-up counts are published;
-          remaining votes are grouped as Others.
+          <strong className="font-semibold">Station list covers 7 of 10 ACs.</strong> Bellampalle, Chennur and Mancherial
+          have no station rows yet. The list gives part numbers, names and locations only, so booth-level electors and votes
+          are not shown. Winner and runner-up counts are published; remaining votes are grouped as Others.
         </InfoNote>
       </div>
+
+      <StationList acFilter={acFilter} />
+    </div>
+  )
+}
+
+const MATCH_LABELS: Record<BoothMandalMatch, string> = {
+  sheet: 'Given in sheet',
+  '2018-list': '2018 station list',
+  'census-village': 'Census village name',
+  fuzzy: 'Close spelling',
+  neighbour: 'Inferred from neighbours',
+  unmatched: 'Not matched',
+}
+
+const PAGE = 150
+
+function StationList({ acFilter }: { acFilter: string }) {
+  const [query, setQuery] = useState('')
+  const [limit, setLimit] = useState(PAGE)
+  const booths = data.booths as Booth[]
+
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return booths.filter((booth) => {
+      if (acFilter !== 'all' && booth.acId !== acFilter) return false
+      if (!q) return true
+      return `${booth.partNo} ${booth.pollingStation} ${booth.location} ${booth.mandalName ?? ''} ${acShortName(booth.acId)}`
+        .toLowerCase()
+        .includes(q)
+    })
+  }, [acFilter, booths, query])
+
+  const columns: Array<CsvColumn<Booth>> = [
+    { key: 'assembly_constituency', label: 'Assembly Constituency', value: (b) => acShortName(b.acId) },
+    { key: 'ac_no', label: 'AC No', value: (b) => b.acNo },
+    { key: 'part_no', label: 'Part No', value: (b) => b.partNo },
+    { key: 'part_name', label: 'Part name', value: (b) => b.pollingStation },
+    { key: 'location', label: 'Polling location', value: (b) => b.location },
+    { key: 'mandal', label: 'Mandal', value: (b) => b.mandalName ?? '' },
+    { key: 'mandal_match', label: 'Mandal matched by', value: (b) => MATCH_LABELS[b.mandalMatch] },
+  ]
+
+  const acCovered = acFilter === 'all' || booths.some((booth) => booth.acId === acFilter)
+  const unmatched = filtered.filter((booth) => !booth.mandalId).length
+
+  return (
+    <div className="space-y-3 border-t border-ink-200/70 pt-4">
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h3 className="font-display text-[16px] font-extrabold tracking-tight text-ink-900">Polling stations</h3>
+          <p className="mt-0.5 max-w-2xl text-[11px] leading-4 text-ink-400">
+            Current part numbers, names and locations from the polling-station mapping sheet. Each station is matched to a
+            current mandal by the sheet, its 2018 station list or Census village names; the method is shown per row.
+          </p>
+        </div>
+        <button
+          type="button"
+          disabled={filtered.length === 0}
+          onClick={() => downloadCsv(`adilabad-polling-stations-${todayStamp()}.csv`, filtered, columns)}
+          className="inline-flex items-center gap-1.5 rounded-lg border border-ink-200 bg-white px-2.5 py-1.5 text-[10.5px] font-semibold text-ink-600 transition-colors hover:bg-ink-50 disabled:opacity-50"
+        >
+          <Download className="h-3.5 w-3.5" />
+          Export stations ({formatNumber(filtered.length)})
+        </button>
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-[210px] flex-1">
+          <Search className="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-ink-300" />
+          <input
+            type="search"
+            value={query}
+            onChange={(event) => {
+              setQuery(event.target.value)
+              setLimit(PAGE)
+            }}
+            placeholder="Search part number, name, location or mandal…"
+            className="w-full rounded-lg border border-ink-200 bg-white py-1.5 pl-8 pr-7 text-[11px] text-ink-800 outline-none transition-colors placeholder:text-ink-300 focus:border-ink-400"
+          />
+          {query ? (
+            <button
+              type="button"
+              aria-label="Clear station search"
+              onClick={() => setQuery('')}
+              className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-0.5 text-ink-400 hover:text-ink-700"
+            >
+              <X className="h-3.5 w-3.5" />
+            </button>
+          ) : null}
+        </div>
+        <Badge tone="outline">
+          <CountBadge>{formatNumber(filtered.length)}</CountBadge>
+          stations
+        </Badge>
+        {unmatched ? (
+          <Badge tone="amber">
+            <MapPin className="h-3 w-3" />
+            {formatNumber(unmatched)} without a mandal
+          </Badge>
+        ) : null}
+      </div>
+
+      {!acCovered ? (
+        <InfoNote tone="amber">
+          <strong className="font-semibold">No station list for {acShortName(acFilter)}.</strong> The mapping sheet covers
+          Sirpur, Asifabad, Khanapur, Adilabad, Boath, Nirmal and Mudhole only.
+        </InfoNote>
+      ) : (
+        <div className="overflow-hidden rounded-xl border border-ink-200/70">
+          <div className="max-h-[520px] overflow-auto [scrollbar-width:thin]">
+            <table className="w-full min-w-[900px] border-collapse text-left">
+              <thead className="sticky top-0 bg-ink-50/95">
+                <tr className="border-b border-ink-200">
+                  {['AC', 'Part', 'Part name', 'Polling location', 'Mandal', 'Matched by'].map((heading) => (
+                    <th
+                      key={heading}
+                      className={cx(
+                        'whitespace-nowrap px-2.5 py-2 text-[9px] font-bold uppercase tracking-[0.1em] text-ink-400',
+                        heading === 'Part' && 'text-right',
+                      )}
+                    >
+                      {heading}
+                    </th>
+                  ))}
+                </tr>
+              </thead>
+              <tbody>
+                {filtered.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-10 text-center text-[11.5px] text-ink-400">
+                      No polling stations match the current search.
+                    </td>
+                  </tr>
+                ) : (
+                  filtered.slice(0, limit).map((booth) => (
+                    <tr key={booth.id} className="border-b border-ink-100 last:border-0 hover:bg-gold-500/[0.04]">
+                      <td className="whitespace-nowrap px-2.5 py-1.5 text-[10.5px] font-semibold text-ink-800">
+                        <span className="inline-flex items-center gap-1.5">
+                          <span className="h-1.5 w-1.5 rounded-full" style={{ backgroundColor: acColors[booth.acId] }} />
+                          {acShortName(booth.acId)}
+                        </span>
+                      </td>
+                      <td className="px-2.5 py-1.5 text-right text-[10.5px] tabular-nums text-ink-600">{booth.partNo}</td>
+                      <td className="px-2.5 py-1.5 text-[10.5px] text-ink-800">{booth.pollingStation}</td>
+                      <td className="max-w-[320px] px-2.5 py-1.5 text-[10px] text-ink-500">
+                        <span className="line-clamp-2">{booth.location}</span>
+                      </td>
+                      <td className="whitespace-nowrap px-2.5 py-1.5 text-[10.5px] text-ink-600">{booth.mandalName ?? '—'}</td>
+                      <td
+                        className={cx(
+                          'whitespace-nowrap px-2.5 py-1.5 text-[10px]',
+                          booth.mandalMatch === 'unmatched' || booth.mandalMatch === 'neighbour' ? 'text-amber-700' : 'text-ink-400',
+                        )}
+                      >
+                        {MATCH_LABELS[booth.mandalMatch]}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+          {filtered.length > limit ? (
+            <button
+              type="button"
+              onClick={() => setLimit((value) => value + PAGE * 4)}
+              className="w-full border-t border-ink-200/70 bg-ink-50/60 py-2 text-[10.5px] font-semibold text-ink-600 hover:bg-ink-50"
+            >
+              Show more ({formatNumber(filtered.length - limit)} left)
+            </button>
+          ) : null}
+        </div>
+      )}
     </div>
   )
 }

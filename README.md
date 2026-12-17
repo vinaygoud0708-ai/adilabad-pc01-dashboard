@@ -52,7 +52,7 @@ Some Android shared-storage mounts do not allow symlinks, which prevents `node_m
 - **Probable-constituency profile** — a live sandbox card with SC, ST, urban and rural rings, a unit-proportional mosaic, region share, parent-PC label, and an explicit sandbox disclaimer.
 - **Three data tabs**
   1. **Constituency × mandal crosswalk** — all 73 current mandals across the 10 ACs, including the five split mandals, with filterable status and CSV export.
-  2. **Electoral roll & 2023 results** — AC-level SSR-2025 electors/polling stations and official ECI 2023 electors, votes, turnout and winners. No booth rows are invented.
+  2. **Electoral roll & 2023 results** — AC-level SSR-2025 electors/polling stations and official ECI 2023 electors, votes, turnout and winners, plus a searchable polling-station list (part number, name, location and matched mandal) for seven ACs with CSV export. No booth electors or votes are invented.
   3. **Reconciliation & audit log** — 24 checks (18 pass / 6 warnings / 0 fail), methodology flags, field availability, source inventory, and methodology notes.
 - **One-click CSV export** — selected/filtered mandals or villages, a combined sandbox, AC × mandal crosswalk, AC electoral roll, or audit checks. Raw values export without Indian digit grouping.
 
@@ -111,6 +111,7 @@ The ten AC populations sum exactly to 2,741,239, and the 2023 AC electors and vo
 
 ```bash
 pnpm data          # rebuild src/data/* for the four-district region
+python3 scripts/build-booths.py   # then re-apply the polling-station list (add --xlsx <sheet.xlsx> to re-extract it)
 ```
 
 Requirements:
@@ -157,7 +158,7 @@ These are deliberately surfaced in the UI and audit log rather than hidden or es
 - **SC/ST gender is available.** The TGRAC village rows publish SC and ST male/female counts, so the dashboard reconciles them instead of warning that they are missing.
 - **Reallocation is a what-if, not a redraw.** The sandbox changes the live summary only. Villages keep their original geometry and source rows. Electors and votes are apportioned from the baseline AC in proportion to 2011 population; official polling-station counts and certified 2023 results stay attached to the baseline AC. Reset clears every scenario move.
 - **No Form 20 workbook.** Mandal-level vote shares are unavailable and are not estimated. Election data is shown at AC level from official ECI 2023 results.
-- **No booth list.** Only AC-level SSR-2025 elector summaries were supplied. The electoral tab does not invent polling-station names, part numbers or booth votes.
+- **Polling-station list for 7 of 10 ACs.** `scripts/build-booths.py` reads the polling-station mapping sheet and writes `scripts/polling-stations.csv` (2,214 stations: Sirpur, Asifabad, Khanapur, Adilabad, Boath, Nirmal, Mudhole). Only AC, part number, part name and location are kept; the sheet's BLO names and phone numbers are never written out. Each station is matched to a current mandal by the sheet's own mapping (Khanapur, Mudhole), its 2018 station list, Census village names, close spelling, or its neighbouring stations, and the method is shown per row; 67 stations stay unmatched. Bellampalle, Chennur and Mancherial have no rows. The list has no booth electors or votes, so AC totals still use the SSR-2025 summary.
 - **Partial 2023 party totals.** ECI detailed results give winner and runner-up vote counts; remaining votes are grouped as `Others`. No full party-wise table is supplied.
 - **No Muslim population data.** The field is left empty, never estimated.
 - **No forest or river vector data.** Only administrative boundaries were supplied. The forest and river layers ship empty, their switches are disabled, and spatial coverage is marked unavailable.

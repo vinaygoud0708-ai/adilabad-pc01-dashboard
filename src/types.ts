@@ -141,7 +141,7 @@ export interface Mandal {
   censusAreaTypes: Record<string, number>
   boothElectors: number | null
   boothCount: number
-  boothCoverage: 'full' | 'not-supplied'
+  boothCoverage: 'full' | 'partial' | 'not-supplied'
   electors2023: number | null
   votesPolled2023: number | null
   turnoutPct2023: number | null
@@ -237,25 +237,19 @@ export interface Constituency {
   labelPoint: [number, number]
 }
 
+export type BoothMandalMatch = 'sheet' | '2018-list' | 'census-village' | 'fuzzy' | 'neighbour' | 'unmatched'
+
+/** One polling station (part) from the polling-station mapping sheet. No electors or votes are supplied. */
 export interface Booth {
   id: string
+  acId: string
+  acNo: string
   partNo: string
   pollingStation: string
-  additionalStationNames: string[]
-  mandalId: string
-  mandalName: string
-  acId: string
-  villages: string[]
-  electors: number
-  sc: number
-  st: number
-  bc: number
-  oc: number
-  muslim: number
-  christian: number
-  otherCaste: number
-  hindu: number
-  boothType: string
+  location: string
+  mandalId: string | null
+  mandalName: string | null
+  mandalMatch: BoothMandalMatch
 }
 
 export interface District {

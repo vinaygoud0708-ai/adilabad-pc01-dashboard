@@ -679,7 +679,7 @@ export function Inspector({
                 </div>
                 <p className="mt-1.5 text-[10px] leading-4 text-ink-400">
                   {roll
-                    ? 'AC-level SSR-2025 roll summary. Booth-level station rows were not supplied.'
+                    ? 'AC-level SSR-2025 roll summary. Station names and locations are in the Booths tab where supplied (7 of 10 ACs).'
                     : 'The roll is published at AC level only. Select an AC or the PC to see its 2025 elector summary.'}
                 </p>
               </>

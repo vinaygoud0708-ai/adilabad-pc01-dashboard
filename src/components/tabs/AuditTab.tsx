@@ -257,7 +257,7 @@ export function AuditTab() {
             GeoJSON artifact from the supplied workbooks and shapefiles. Source files are opened read-only.
           </InfoNote>
           <InfoNote tone="amber">
-            <strong className="font-semibold">No imputation.</strong> Missing SC/ST gender splits, booth rows, Muslim
+            <strong className="font-semibold">No imputation.</strong> Missing SC/ST gender splits, booth electors, Muslim
             population and natural-boundary layers are left missing and flagged. Official ECI / CEO figures are explicitly
             labelled in the interface and report.
           </InfoNote>
